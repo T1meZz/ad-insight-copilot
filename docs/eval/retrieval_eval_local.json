@@ -1,0 +1,334 @@
+{
+  "embedding": "local",
+  "index": {
+    "added": 18,
+    "updated": 0,
+    "removed": 0,
+    "unchanged": 0,
+    "ms": 3734,
+    "seconds": 3.73
+  },
+  "anomaly_queries": {
+    "playbook_among_strategy_docs": {
+      "n": 5,
+      "recall@1": 0.8,
+      "recall@3": 1.0,
+      "mrr": 0.9
+    },
+    "case_among_case_studies": {
+      "n": 5,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "mrr": 1.0
+    },
+    "playbook_in_quota_top5": "5/5",
+    "rows": [
+      {
+        "campaign": "C07",
+        "query": "CTR click-through rate decreased; sustained change; CPA cost per acquisition increased; CPC cost per click increased; ROAS return on ad spend decreased; broad-based across segments",
+        "expected_playbook": "play_creative_fatigue.md",
+        "playbook_rank": 1,
+        "expected_case": "case_video_creative_fatigue.md",
+        "case_rank": 1,
+        "quota_top5": [
+          "def_engagement_metrics.md",
+          "play_creative_fatigue.md",
+          "def_conversion_metrics.md",
+          "play_auction_cpm_inflation.md",
+          "play_landing_page_mobile.md"
+        ]
+      },
+      {
+        "campaign": "C03",
+        "query": "CVR conversion rate decreased; sustained change; CPA cost per acquisition increased; ROAS return on ad spend decreased; concentrated in device mobile",
+        "expected_playbook": "play_landing_page_mobile.md",
+        "playbook_rank": 1,
+        "expected_case": "case_mobile_checkout_regression.md",
+        "case_rank": 1,
+        "quota_top5": [
+          "def_conversion_metrics.md",
+          "play_landing_page_mobile.md",
+          "def_data_quality_and_attribution.md",
+          "play_auction_cpm_inflation.md",
+          "play_audience_targeting.md"
+        ]
+      },
+      {
+        "campaign": "C12",
+        "query": "CPM cost per thousand impressions increased; sustained change; CPC cost per click increased; daily spend increased; broad-based across segments",
+        "expected_playbook": "play_auction_cpm_inflation.md",
+        "playbook_rank": 1,
+        "expected_case": "case_seasonal_cpm_surge.md",
+        "case_rank": 1,
+        "quota_top5": [
+          "def_engagement_metrics.md",
+          "def_delivery_metrics.md",
+          "play_auction_cpm_inflation.md",
+          "case_seasonal_cpm_surge.md",
+          "play_bidding_strategy.md"
+        ]
+      },
+      {
+        "campaign": "C10",
+        "query": "daily spend increased; spend far above normal daily level; broad-based across segments",
+        "expected_playbook": "play_budget_pacing.md",
+        "playbook_rank": 1,
+        "expected_case": "case_budget_cap_overspend.md",
+        "case_rank": 1,
+        "quota_top5": [
+          "play_budget_pacing.md",
+          "case_budget_cap_overspend.md",
+          "play_audience_targeting.md",
+          "def_delivery_metrics.md",
+          "def_engagement_metrics.md"
+        ]
+      },
+      {
+        "campaign": "C05",
+        "query": "conversions decreased; zero conversions recorded while clicks continue; broad-based across segments",
+        "expected_playbook": "play_tracking_qa.md",
+        "playbook_rank": 2,
+        "expected_case": "case_tracking_outage_migration.md",
+        "case_rank": 1,
+        "quota_top5": [
+          "case_tracking_outage_migration.md",
+          "def_conversion_metrics.md",
+          "play_landing_page_mobile.md",
+          "def_data_quality_and_attribution.md",
+          "play_tracking_qa.md"
+        ]
+      }
+    ]
+  },
+  "natural_language_questions": {
+    "n": 22,
+    "recall@1": 0.5454545454545454,
+    "recall@3": 0.9545454545454546,
+    "mrr": 0.7287878787878789,
+    "misses_where_rank1_was_a_case_study": 6,
+    "rows": [
+      {
+        "query": "Why is CTR on my video campaign falling week after week while CPM stays flat?",
+        "expected": "play_creative_fatigue.md",
+        "rank": 2,
+        "top3": [
+          "case_video_creative_fatigue.md",
+          "play_creative_fatigue.md",
+          "def_engagement_metrics.md"
+        ]
+      },
+      {
+        "query": "Our ads have run with the same creative for six weeks and fewer people click",
+        "expected": "play_creative_fatigue.md",
+        "rank": 2,
+        "top3": [
+          "def_engagement_metrics.md",
+          "play_creative_fatigue.md",
+          "def_data_quality_and_attribution.md"
+        ]
+      },
+      {
+        "query": "Conversion rate dropped only on phones after the website release",
+        "expected": "play_landing_page_mobile.md",
+        "rank": 1,
+        "top3": [
+          "play_landing_page_mobile.md",
+          "case_tracking_outage_migration.md",
+          "def_conversion_metrics.md"
+        ]
+      },
+      {
+        "query": "Clicks are steady but checkout completions fell on mobile",
+        "expected": "play_landing_page_mobile.md",
+        "rank": 2,
+        "top3": [
+          "case_mobile_checkout_regression.md",
+          "play_landing_page_mobile.md",
+          "play_creative_fatigue.md"
+        ]
+      },
+      {
+        "query": "We suddenly recorded zero conversions for three days but clicks continued",
+        "expected": "play_tracking_qa.md",
+        "rank": 5,
+        "top3": [
+          "def_conversion_metrics.md",
+          "case_tracking_outage_migration.md",
+          "def_data_quality_and_attribution.md"
+        ]
+      },
+      {
+        "query": "Did our conversion tag break after the site migration?",
+        "expected": "play_tracking_qa.md",
+        "rank": 3,
+        "top3": [
+          "case_tracking_outage_migration.md",
+          "def_conversion_metrics.md",
+          "play_tracking_qa.md"
+        ]
+      },
+      {
+        "query": "Daily spend jumped to more than twice the normal budget",
+        "expected": "play_budget_pacing.md",
+        "rank": 2,
+        "top3": [
+          "case_budget_cap_overspend.md",
+          "play_budget_pacing.md",
+          "case_seasonal_cpm_surge.md"
+        ]
+      },
+      {
+        "query": "How do I stop a campaign from overspending its budget?",
+        "expected": "play_budget_pacing.md",
+        "rank": 1,
+        "top3": [
+          "play_budget_pacing.md",
+          "case_budget_cap_overspend.md",
+          "play_auction_cpm_inflation.md"
+        ]
+      },
+      {
+        "query": "CPM went up during the holiday season and our CPA rose",
+        "expected": "play_auction_cpm_inflation.md",
+        "rank": 3,
+        "top3": [
+          "case_seasonal_cpm_surge.md",
+          "def_delivery_metrics.md",
+          "play_auction_cpm_inflation.md"
+        ]
+      },
+      {
+        "query": "Auction competition is making impressions more expensive",
+        "expected": "play_auction_cpm_inflation.md",
+        "rank": 1,
+        "top3": [
+          "play_auction_cpm_inflation.md",
+          "def_delivery_metrics.md",
+          "play_tracking_qa.md"
+        ]
+      },
+      {
+        "query": "Should I use target CPA or maximize conversions bidding?",
+        "expected": "play_bidding_strategy.md",
+        "rank": 2,
+        "top3": [
+          "def_delivery_metrics.md",
+          "play_bidding_strategy.md",
+          "play_auction_cpm_inflation.md"
+        ]
+      },
+      {
+        "query": "How much should I change a target CPA at once?",
+        "expected": "play_bidding_strategy.md",
+        "rank": 3,
+        "top3": [
+          "def_data_quality_and_attribution.md",
+          "def_conversion_metrics.md",
+          "play_bidding_strategy.md"
+        ]
+      },
+      {
+        "query": "Retargeting frequency is high and CTR is dropping",
+        "expected": "play_audience_targeting.md",
+        "rank": 1,
+        "top3": [
+          "play_audience_targeting.md",
+          "case_video_creative_fatigue.md",
+          "play_creative_fatigue.md"
+        ]
+      },
+      {
+        "query": "Blended conversion rate fell after we moved budget to prospecting",
+        "expected": "play_audience_targeting.md",
+        "rank": 3,
+        "top3": [
+          "case_tracking_outage_migration.md",
+          "play_landing_page_mobile.md",
+          "play_audience_targeting.md"
+        ]
+      },
+      {
+        "query": "How should I structure a campaign performance report for a client?",
+        "expected": "play_reporting_to_clients.md",
+        "rank": 1,
+        "top3": [
+          "play_reporting_to_clients.md",
+          "play_auction_cpm_inflation.md",
+          "play_budget_pacing.md"
+        ]
+      },
+      {
+        "query": "What is ROAS and how do I know if it is profitable?",
+        "expected": "def_value_metrics.md",
+        "rank": 1,
+        "top3": [
+          "def_value_metrics.md",
+          "play_auction_cpm_inflation.md",
+          "play_bidding_strategy.md"
+        ]
+      },
+      {
+        "query": "How is CPA calculated and what drives it?",
+        "expected": "def_conversion_metrics.md",
+        "rank": 1,
+        "top3": [
+          "def_conversion_metrics.md",
+          "def_data_quality_and_attribution.md",
+          "def_delivery_metrics.md"
+        ]
+      },
+      {
+        "query": "What does CPM mean?",
+        "expected": "def_delivery_metrics.md",
+        "rank": 1,
+        "top3": [
+          "def_delivery_metrics.md",
+          "case_seasonal_cpm_surge.md",
+          "play_auction_cpm_inflation.md"
+        ]
+      },
+      {
+        "query": "How are CTR and CPC related?",
+        "expected": "def_engagement_metrics.md",
+        "rank": 1,
+        "top3": [
+          "def_engagement_metrics.md",
+          "case_video_creative_fatigue.md",
+          "play_auction_cpm_inflation.md"
+        ]
+      },
+      {
+        "query": "Why should I not average daily conversion rates?",
+        "expected": "def_data_quality_and_attribution.md",
+        "rank": 1,
+        "top3": [
+          "def_data_quality_and_attribution.md",
+          "case_tracking_outage_migration.md",
+          "def_conversion_metrics.md"
+        ]
+      },
+      {
+        "query": "Are the last few days of conversion data reliable?",
+        "expected": "def_data_quality_and_attribution.md",
+        "rank": 1,
+        "top3": [
+          "def_data_quality_and_attribution.md",
+          "case_tracking_outage_migration.md",
+          "def_conversion_metrics.md"
+        ]
+      },
+      {
+        "query": "Revenue is not tracked, what should ROAS show?",
+        "expected": "def_value_metrics.md",
+        "rank": 1,
+        "top3": [
+          "def_value_metrics.md",
+          "play_reporting_to_clients.md",
+          "play_auction_cpm_inflation.md"
+        ]
+      }
+    ]
+  },
+  "search_latency_ms_median": 108.8,
+  "caveat": "KB documents and both query sets were written by the same author; scores are optimistic."
+}

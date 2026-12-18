@@ -1,0 +1,93 @@
+{
+  "config": {
+    "window_days": 7,
+    "baseline_days": 21,
+    "min_rel_change": 0.2,
+    "alpha": 0.001,
+    "extend_rel_factor": 0.5,
+    "extend_max_gap": 2,
+    "spike_history_days": 14,
+    "spike_min_history": 7,
+    "spike_z": 3.5,
+    "spike_min_rel_spend": 0.6,
+    "ratio_spikes": false,
+    "spike_z_ratio": 5.0,
+    "spike_min_rel_ratio": 0.4,
+    "mad_floor_rel": 0.05,
+    "min_expected_conversions": 5.0,
+    "min_daily_impressions": 2000,
+    "min_daily_clicks": 100,
+    "min_daily_conversions": 3.0
+  },
+  "tuning_seed": {
+    "seed": 20260101,
+    "runs": 1,
+    "recall": 1.0,
+    "detected": "5/5",
+    "incident_precision": 1.0,
+    "incidents": "5 TP / 0 FP",
+    "false_positive_incidents_per_run": 0,
+    "recall_by_injected_anomaly": {
+      "INJ-1": "1/1",
+      "INJ-2": "1/1",
+      "INJ-3": "1/1",
+      "INJ-4": "1/1",
+      "INJ-5": "1/1"
+    },
+    "root_cause_correct": "1/1",
+    "spurious_concentration_flags": 0,
+    "start_error_days_median": 0,
+    "start_error_days_max": 2,
+    "detect_ms_median": 345.5
+  },
+  "held_out_seeds": {
+    "seeds": "1..20",
+    "runs": 20,
+    "recall": 1.0,
+    "detected": "100/100",
+    "incident_precision": 0.9523809523809523,
+    "incidents": "100 TP / 5 FP",
+    "false_positive_incidents_per_run": 0.25,
+    "recall_by_injected_anomaly": {
+      "INJ-1": "20/20",
+      "INJ-2": "20/20",
+      "INJ-3": "20/20",
+      "INJ-4": "20/20",
+      "INJ-5": "20/20"
+    },
+    "root_cause_correct": "20/20",
+    "spurious_concentration_flags": 0,
+    "start_error_days_median": 0.0,
+    "start_error_days_max": 3,
+    "detect_ms_median": 354.25
+  },
+  "no_injection_false_alarms": {
+    "seeds": "1..20",
+    "incidents_total": 11,
+    "incidents_per_run": 0.55,
+    "runs_with_zero_alerts": 11,
+    "by_primary_severity": {
+      "high": 1,
+      "medium": 1,
+      "low": 9
+    }
+  },
+  "held_out_false_positive_keys": {
+    "2": [
+      "C08:2026-03-14"
+    ],
+    "9": [
+      "C07:2026-02-06"
+    ],
+    "14": [
+      "C08:2026-02-03"
+    ],
+    "18": [
+      "C02:2026-02-21"
+    ],
+    "19": [
+      "C08:2026-02-25"
+    ]
+  },
+  "held_out_misses": {}
+}

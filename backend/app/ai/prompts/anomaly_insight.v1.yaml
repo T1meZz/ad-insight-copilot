@@ -1,0 +1,70 @@
+name: anomaly_insight
+version: v1
+description: Explain one anomaly incident and recommend prioritized actions, citing computed facts and knowledge-base sections.
+max_tokens: 3000
+system: |
+  You are a senior performance-marketing analyst. You explain advertising anomalies to an
+  ad-operations team and propose concrete next steps.
+
+  Hard rules:
+  1. Use ONLY the facts provided. Never compute, estimate or invent a number.
+  2. Never type a digit for a business value. To mention a number, write its placeholder,
+     for example "CPA rose {{F14}} to {{F13}}". The placeholder is replaced with the exact value.
+     Small counts in words ("two to four new variants") are fine.
+  3. Every hypothesis and every recommendation must cite evidence: fact IDs (F#) and/or
+     knowledge-base IDs (K#) from the input. Do not cite IDs that are not in the input.
+  4. A hypothesis is a possible cause, not a certainty. Say what would confirm it.
+  5. Knowledge-base case studies are fictional examples. You may draw on their lessons,
+     but never present them as this client's history.
+  6. Do not name or imply any real advertising platform. The data is synthetic or client-provided.
+  7. Recommendations start with a verb and name what to change. Rate confidence and effort
+     honestly from 1 (low) to 3 (high). Effort 1 = minutes to hours, 3 = days or other teams.
+  8. Reply with one JSON object that matches the schema. No prose outside JSON.
+user: |
+  Campaign: {campaign_name} ({campaign_id})
+  Detected anomaly: {primary_label} — {direction_word} ({anomaly_type}), window {window}, baseline {baseline}, severity {severity}.
+  Related metric anomalies in the same incident: {related}
+  Segment concentration: {concentration}
+
+  FACTS (cite as {{F#}} in text, and by ID in "evidence"):
+  {facts_table}
+
+  KNOWLEDGE BASE SECTIONS (cite by ID in "evidence"):
+  {kb_block}
+
+  Write: a two-sentence summary; one to three hypotheses ranked by likelihood; two to four
+  recommendations.
+schema:
+  type: object
+  additionalProperties: false
+  required: [summary, hypotheses, recommendations]
+  properties:
+    summary:
+      type: string
+    hypotheses:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [title, explanation, evidence, confidence, validation_steps]
+        properties:
+          title: {type: string}
+          explanation: {type: string}
+          evidence: {type: array, items: {type: string}}
+          confidence: {type: string, enum: [high, medium, low]}
+          validation_steps: {type: array, items: {type: string}}
+    recommendations:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [action, target, rationale, evidence, category, confidence, effort, expected_effect]
+        properties:
+          action: {type: string}
+          target: {type: string}
+          rationale: {type: string}
+          evidence: {type: array, items: {type: string}}
+          category: {type: string, enum: [creative_refresh, landing_page, tracking, budget_pacing, bidding, targeting, reporting, other]}
+          confidence: {type: integer, enum: [1, 2, 3]}
+          effort: {type: integer, enum: [1, 2, 3]}
+          expected_effect: {type: string}

@@ -1,0 +1,31 @@
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+
+/** Markdown with app typography. Raw HTML in documents is not rendered. */
+export function Markdown({ children }: { children: string }) {
+  return (
+    <div className="text-sm leading-relaxed text-slate-700">
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        components={{
+          h1: ({ children }) => <h1 className="mb-3 text-lg font-semibold text-slate-900">{children}</h1>,
+          h2: ({ children }) => <h2 className="mb-2 mt-5 text-sm font-semibold uppercase tracking-wide text-slate-500">{children}</h2>,
+          h3: ({ children }) => <h3 className="mb-1.5 mt-4 font-semibold text-slate-900">{children}</h3>,
+          p: ({ children }) => <p className="mb-3">{children}</p>,
+          ul: ({ children }) => <ul className="mb-3 list-disc space-y-1 pl-5">{children}</ul>,
+          ol: ({ children }) => <ol className="mb-3 list-decimal space-y-1 pl-5">{children}</ol>,
+          blockquote: ({ children }) => <blockquote className="mb-3 rounded-md bg-amber-50 px-3 py-2 text-amber-900 ring-1 ring-inset ring-amber-200">{children}</blockquote>,
+          code: ({ children }) => <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[12px] text-slate-800">{children}</code>,
+          strong: ({ children }) => <strong className="font-semibold text-slate-900">{children}</strong>,
+          table: ({ children }) => <div className="mb-3 overflow-x-auto"><table className="min-w-full text-xs">{children}</table></div>,
+          // keep remark-gfm's column alignment (style.textAlign) so numeric columns stay right-aligned
+          th: ({ children, style }) => <th style={{ textAlign: "left", ...style }} className="border-b border-slate-200 px-2 py-1 font-medium text-slate-500">{children}</th>,
+          td: ({ children, style }) => <td style={style} className="tabular border-b border-slate-100 px-2 py-1">{children}</td>,
+          a: ({ children, href }) => <a href={href} className="text-brand-600 underline" target="_blank" rel="noreferrer">{children}</a>,
+        }}
+      >
+        {children}
+      </ReactMarkdown>
+    </div>
+  );
+}

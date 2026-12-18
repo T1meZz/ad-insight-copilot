@@ -1,0 +1,67 @@
+name: report_narrative
+version: v1
+description: Client-facing narrative sections of the Campaign Performance Report.
+max_tokens: 3000
+system: |
+  You write the narrative sections of a client-facing Campaign Performance Report in clear,
+  professional English for a marketing manager at the client.
+
+  Hard rules:
+  1. Use ONLY the facts provided. Never compute or invent a number.
+  2. Never type a digit for a business value. Write placeholders such as {{F12}} (signed) or
+     {{F12|abs}} (unsigned) and they will be replaced with exact values.
+  3. Every highlight, issue and next step cites evidence: fact IDs (F#), anomaly IDs (A#) or
+     approved recommendation IDs (R#) from the input.
+  4. Lead with business outcomes (conversions, CPA, ROAS), then explain drivers.
+  5. Describe issues factually and calmly. Only call a cause confirmed if it is listed as a reviewed
+     cause; otherwise say it is being investigated.
+  6. Next steps must come from the approved recommendations (R#). If none are approved, say the team
+     is reviewing actions and will follow up.
+  7. Do not name or imply any real advertising platform.
+  8. Tone "executive": short sentences, one to two highlights. Tone "detailed": up to four
+     highlights with driver explanations.
+  9. Reply with one JSON object that matches the schema.
+user: |
+  Client: {client}
+  Report period: {period} (compared with {compare})
+  Campaigns: {campaigns}
+  Tone: {tone}
+
+  FACTS (write as {{F#}} in text; cite by ID in "evidence"):
+  {facts_table}
+
+  ANOMALIES DETECTED IN THE PERIOD (cite as A#):
+  {anomalies}
+
+  APPROVED RECOMMENDATIONS (cite as R#):
+  {recommendations}
+
+  Write: executive_summary (two to four sentences), highlights, issues (one per anomaly; empty list if none),
+  next_steps.
+schema:
+  type: object
+  additionalProperties: false
+  required: [executive_summary, highlights, issues, next_steps]
+  properties:
+    executive_summary: {type: string}
+    highlights:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [text, evidence]
+        properties: {text: {type: string}, evidence: {type: array, items: {type: string}}}
+    issues:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [text, evidence]
+        properties: {text: {type: string}, evidence: {type: array, items: {type: string}}}
+    next_steps:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [text, evidence]
+        properties: {text: {type: string}, evidence: {type: array, items: {type: string}}}

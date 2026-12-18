@@ -1,0 +1,12 @@
+Day,Campaign,Ad Set,Device Type,Impr,Clicks,Amount Spent (USD),Results,Conversion Value
+2026-04-01,Orchard Lane Bakery - Weekend Brunch,Prospecting,mobile,"12,400",186,$212.40,9,$486.00
+2026-04-01,Orchard Lane Bakery - Weekend Brunch,Retargeting,mobile,"3,100",71,$80.15,6,$330.00
+2026-04-02,Orchard Lane Bakery - Weekend Brunch,Prospecting,mobile,"11,950",170,$198.90,8,$420.00
+2026-04-02,Orchard Lane Bakery - Weekend Brunch,Retargeting,mobile,"3,320",77,$84.60,7,$371.00
+2026-04-03,Orchard Lane Bakery - Weekend Brunch,Prospecting,mobile,"12,880",201,$221.00,0,$0.00
+2026-04-03,Orchard Lane Bakery - Weekend Brunch,Retargeting,mobile,"3,050",64,$75.30,5,$268.00
+04/04/2026,Orchard Lane Bakery - Weekend Brunch,Prospecting,desktop,"4,200",58,$66.10,3,$171.00
+2026-04-04,Orchard Lane Bakery - Weekend Brunch,Retargeting,desktop,"1,020",-4,$20.00,1,$55.00
+not a date,Orchard Lane Bakery - Weekend Brunch,Prospecting,desktop,"4,000",50,$60.00,2,$110.00
+2026-04-05,Orchard Lane Bakery - Weekend Brunch,Prospecting,desktop,"4,410",61,$70.40,4,
+2026-04-05,Orchard Lane Bakery - Weekend Brunch,Retargeting,desktop,900,950,$18.00,1,$52.00

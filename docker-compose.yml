@@ -1,0 +1,29 @@
+# Two containers: FastAPI backend (:8000) and the built frontend served by nginx (:8080, proxies /api).
+# Not tested on the author's machine (no Docker available) — see docs/DEPLOYMENT.md.
+services:
+  backend:
+    build: ./backend
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: sqlite:////data/adinsight.db
+      CHROMA_DIR: /data/chroma
+    volumes:
+      - adinsight-data:/data                       # SQLite DB + vector index
+      - embedding-cache:/root/.cache/chroma        # MiniLM model (~80 MB), downloaded once
+    ports: ["8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  frontend:
+    build: ./frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports: ["8080:80"]
+volumes:
+  adinsight-data:
+  embedding-cache:

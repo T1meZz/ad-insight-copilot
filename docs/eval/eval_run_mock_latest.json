@@ -1,0 +1,131 @@
+{
+  "id": 2,
+  "name": "Evaluation 2026-12-18 08:43",
+  "provider": "mock",
+  "model": "mock-template-v1",
+  "config": {
+    "insight": "anomaly_insight.v1",
+    "report": "report_narrative.v1",
+    "embedding": "local",
+    "dataset_id": 1,
+    "suites": [
+      "numeric_accuracy",
+      "anomaly_detection",
+      "factual_consistency",
+      "recommendation_validity",
+      "latency",
+      "retrieval"
+    ]
+  },
+  "status": "done",
+  "started_at": "2026-12-18T08:43:04.844891",
+  "finished_at": "2026-12-18T08:43:10.564215",
+  "summary": {
+    "is_mock": true,
+    "caveat": "Mock LLM: outputs are fixed templates that write only fact placeholders. These scores measure the pipeline, validators and templates \u2014 not a language model's ability.",
+    "dataset": {
+      "id": 1,
+      "name": "Synthetic Demo Dataset (fictional brands)",
+      "is_synthetic": true
+    },
+    "suites": {
+      "numeric_accuracy": {
+        "report_narrative": {
+          "placeholders": 22,
+          "bare_checked": 0,
+          "bare_violations": 0,
+          "total": 22,
+          "usable": true,
+          "sections_passed": 4,
+          "sections": 4
+        },
+        "numeric_accuracy": 1.0,
+        "numbers_total": 59,
+        "via_placeholders": 59,
+        "typed_numbers_checked": 0,
+        "typed_number_violations": 0,
+        "first_attempt_validation_pass_rate": 1.0,
+        "final_validation_pass_rate": 1.0,
+        "usable_outputs": "5/5",
+        "n": 5,
+        "seconds": 0.71
+      },
+      "anomaly_detection": {
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "incidents": 5,
+        "false_positive_incidents": 0,
+        "root_cause_correct": 1,
+        "held_out_seeds": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "held_out_recall": 1.0,
+        "held_out_precision": 0.9615384615384616,
+        "note": "The demo seed was used to set thresholds (optimistic). Held-out seeds were not.",
+        "seconds": 2.08
+      },
+      "factual_consistency": {
+        "citation_validity": 1.0,
+        "grounded_hypotheses": 1.0,
+        "contradiction_rate": 0.0,
+        "contradictions": 0,
+        "sentences_checked": 33,
+        "kb_citations": 26,
+        "evidence_refs": 60,
+        "llm_judge": "not implemented: claim-level faithfulness is checked by rules (citations, numbers, direction) only",
+        "seconds": 0.0
+      },
+      "recommendation_validity": {
+        "rule_pass_rate": 1.0,
+        "recommendations": 15,
+        "rule_breakdown": {
+          "starts_with_verb": 1.0,
+          "has_target": 1.0,
+          "cites_evidence": 1.0,
+          "specific": 1.0,
+          "has_expected_effect": 1.0
+        },
+        "category_hit_at_1": 0.8,
+        "category_hit_any": 1.0,
+        "category_cases": 5,
+        "human_acceptance_rate": 1.0,
+        "human_decisions": 1,
+        "note": "Human acceptance = share of recommendations whose latest review decision is approve (from the review log, including superseded items); null when nobody has reviewed yet.",
+        "seconds": 0.0
+      },
+      "latency": {
+        "llm_call": {
+          "n": 5,
+          "p50_ms": 0.1,
+          "p95_ms": 0.1,
+          "max_ms": 0.1
+        },
+        "end_to_end": {
+          "n": 5,
+          "p50_ms": 115.3,
+          "p95_ms": 196.9,
+          "max_ms": 217.3
+        },
+        "note": "End-to-end = facts + retrieval + LLM + validation for one incident.",
+        "seconds": 0.0
+      },
+      "retrieval": {
+        "embedding_model": "all-MiniLM-L6-v2",
+        "questions": 22,
+        "recall_at_1": 0.5454545454545454,
+        "recall_at_3": 0.9545454545454546,
+        "mrr": 0.7287878787878789,
+        "anomaly_playbook_recall_at_1": 0.8,
+        "anomaly_playbook_recall_at_3": 1.0,
+        "note": "Questions and documents were written by the same author; scores are optimistic.",
+        "seconds": 2.92
+      }
+    },
+    "seconds": 5.72
+  }
+}
