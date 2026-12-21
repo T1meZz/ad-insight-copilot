@@ -6,17 +6,17 @@ import { mockApi, renderApp, SYSTEM_ROUTES } from "./test/mockApi";
 describe("App shell", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it("renders all six navigation entries", () => {
+  it("renders all navigation entries", () => {
     mockApi({ ...SYSTEM_ROUTES, "GET /datasets": () => [] });
     renderApp("/");
     const nav = screen.getByRole("navigation", { name: "Main" });
     for (const item of NAV) expect(within(nav).getByText(item.label)).toBeInTheDocument();
   });
 
-  it.each(NAV.map((n) => [n.to]))("route %s renders a page heading", (path) => {
+  it.each(NAV.map((n) => [n.to]))("route %s renders a page heading", async (path) => {
     mockApi({ ...SYSTEM_ROUTES, "GET /datasets": () => [] });
     renderApp(path);
-    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1 })).toBeInTheDocument();
   });
 
   it("shows Mock LLM badge from backend settings", async () => {

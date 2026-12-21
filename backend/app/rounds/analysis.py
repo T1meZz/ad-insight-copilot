@@ -91,6 +91,12 @@ def analyze(df: pd.DataFrame, profile: BusinessProfile, ref: tuple[date, date], 
     cap = assess(pd.concat([base, cur]) if ref != obs else base, profile)
     graph = MetricGraph(profile, set(available_fields(base, profile)) & set(available_fields(cur, profile)))
     vb, vc = (compute(profile, totals(x, profile.fields)) for x in (base, cur))
+    nb, nc = max(1, base["date"].nunique()), max(1, cur["date"].nunique())
+    for m in profile.metrics:          # the windows differ in length, so volumes are compared per day
+        if m.aggregation_method != "ratio_of_sums":
+            for v, n in ((vb, nb), (vc, nc)):
+                if v[m.metric_id] is not None:
+                    v[m.metric_id] /= n  # type: ignore[operator]
     problems = [e["metric_id"] for v in (vb, vc) for e in graph.identity_errors(v)]
     for k in set(problems):
         graph.deps[k] = []          # definitions disagree: do not decompose
@@ -148,7 +154,7 @@ def analyze(df: pd.DataFrame, profile: BusinessProfile, ref: tuple[date, date], 
             segs.append({"ad_group": str(g), "spend": t.get("spend"), "kpi": fx.evaluate(profile.metric(kpi).formula, t)})
     return plain({"reference_window": [str(x) for x in ref], "observation_window": [str(x) for x in obs], "metrics": rows, "graph": graph.describe(vc, vb, flagged),
             "attribution": attribution, "incidents": incidents, "capability": cap, "identity_problems": sorted(set(problems)), "ad_groups": segs,
-            "funnel": [{"field": s.field, "label": s.label, "baseline": float(base[s.field].sum()), "current": float(cur[s.field].sum())}
+            "funnel": [{"field": s.field, "label": s.label, "baseline": float(base[s.field].sum()) / nb, "current": float(cur[s.field].sum()) / nc}
                        for s in profile.funnel if s.field in base.columns and s.field in cur.columns],
             "daily": [{"date": str(d), "value": None if pd.isna(v) else float(v)} for d, v in daily_values(window(df, ref[0], obs[1]), profile.metric(kpi)).items()]
             if kpi in graph.metrics else [], "primary_kpi": kpi})

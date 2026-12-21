@@ -99,6 +99,14 @@ def test_mix_shift_is_not_called_a_performance_drop():
     assert r["rate_effect"] == pytest.approx(0) and r["mix_effect"] == pytest.approx(r["total_change"]) and r["total_change"] < 0
 
 
+def test_volumes_are_compared_per_day():
+    from datetime import date
+    from app.rounds.analysis import analyze
+    rows = [dict(date=date(2026, 1, 1 + d), impressions=1000 + d % 3, clicks=20, add_to_cart=5, orders=3, conversions=2, spend=10.0, revenue=100.0) for d in range(25)]
+    a = analyze(pd.DataFrame(rows), ECOM, (date(2026, 1, 1), date(2026, 1, 14)), (date(2026, 1, 15), date(2026, 1, 25)))
+    assert next(m for m in a["metrics"] if m["metric_id"] == "gmv")["change"] == pytest.approx(0)
+
+
 def test_identity_check_catches_inconsistent_denominators():
     v = compute(ECOM, SUMS["ecommerce"])
     v["cvr"] *= 1.2  # as if CVR came from another attribution window

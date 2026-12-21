@@ -153,7 +153,7 @@ PRESETS: dict[str, BusinessProfile] = {p.profile_key: p for p in [
                  _m("cvr", "CVR", "conversions / clicks", dec="atc_rate * order_rate * payment_rate"),
                  _m("cpa", "CPA", "spend / conversions", "currency", "lower", "cpm / (1000 * ctr * cvr)"),
                  _m("aov", "AOV", "revenue / conversions", "currency"),
-                 _m("gmv", "GMV", "revenue", "currency", "neutral", aggregation_method="sum"),
+                 _m("gmv", "GMV per day", "revenue", "currency", "neutral", aggregation_method="sum"),
                  _m("roas", "ROAS", "revenue / spend", "multiple", dec="1000 * ctr * cvr * aov / cpm")],
         guardrails=[Guardrail(metric_id="cpa", max_relative_harm=0.10), Guardrail(metric_id="aov", max_relative_harm=0.10)]),
     BusinessProfile(
@@ -190,7 +190,7 @@ PRESETS: dict[str, BusinessProfile] = {p.profile_key: p for p in [
         funnel=_stages(("impressions", "Impression"), ("video_views", "Completed view"), ("engagements", "Engagement")),
         extra_fields=["spend", "reach", "lift_exposed_yes", "lift_exposed_n", "lift_control_yes", "lift_control_n"], primary_kpi="cpe",
         metrics=[_CPM,
-                 _m("reach", "Reach (sum of daily reach)", "reach", "count", "neutral", aggregation_method="sum_of_daily",
+                 _m("reach", "Reach per day", "reach", "count", "neutral", aggregation_method="sum_of_daily",
                     note="Daily reach is not deduplicated across days."),
                  _m("frequency", "Frequency", "impressions / reach", "number", "neutral"),
                  _m("vtr", "VTR", "video_views / impressions"),

@@ -12,22 +12,27 @@ export function Sidebar() {
           <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">Copilot</div>
         </div>
       </div>
-      <nav className="flex-1 space-y-0.5 px-3 py-4" aria-label="Main">
-        {NAV.map(({ to, label, icon: Icon }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={to === "/"}
-            className={({ isActive }) =>
-              cn(
-                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                isActive ? "bg-brand-50 text-brand-700" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900",
-              )
-            }
-          >
-            <Icon className="h-4 w-4 shrink-0" />
-            {label}
-          </NavLink>
+      <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Main">
+        {(["Insights", "Optimization"] as const).map((group) => (
+          <div key={group} className="pb-3">
+            <div className="px-3 pb-1 text-[11px] font-medium text-slate-400">{group}</div>
+            {NAV.filter((n) => n.group === group).map(({ to, label, icon: Icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={to === "/"}
+                className={({ isActive }) =>
+                  cn(
+                    "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                    isActive ? "bg-brand-50 text-brand-700" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900",
+                  )
+                }
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                {label}
+              </NavLink>
+            ))}
+          </div>
         ))}
       </nav>
       <div className="border-t border-slate-100 px-5 py-3 text-[11px] leading-relaxed text-slate-400">

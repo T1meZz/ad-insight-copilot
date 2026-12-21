@@ -1,3 +1,4 @@
+import { lazy } from "react";
 import { Route, Routes } from "react-router-dom";
 import { AppLayout } from "./components/layout/AppLayout";
 import { DatasetProvider } from "./context/DatasetContext";
@@ -9,6 +10,13 @@ import KnowledgeBasePage from "./pages/KnowledgeBasePage";
 import NotFoundPage from "./pages/NotFoundPage";
 import OverviewPage from "./pages/OverviewPage";
 import ReportsPage from "./pages/ReportsPage";
+
+const OptimizePage = lazy(() => import("./pages/v2/OptimizePage"));
+const WorkspacePage = lazy(() => import("./pages/v2/WorkspacePage"));
+const LearningPage = lazy(() => import("./pages/v2/LearningPage"));
+const DspPage = lazy(() => import("./pages/v2/DspPage"));
+const BusinessPage = lazy(() => import("./pages/v2/BusinessPage"));
+const BenchmarkPage = lazy(() => import("./pages/v2/BenchmarkPage"));
 
 export default function App() {
   return (
@@ -22,6 +30,12 @@ export default function App() {
           <Route path="knowledge" element={<KnowledgeBasePage />} />
           <Route path="reports" element={<ReportsPage />} />
           <Route path="evaluation" element={<EvaluationPage />} />
+          <Route path="optimize" element={<OptimizePage />} />
+          <Route path="optimize/:id" element={<WorkspacePage />} />
+          <Route path="learning" element={<LearningPage />} />
+          <Route path="dsp" element={<DspPage />} />
+          <Route path="business" element={<BusinessPage />} />
+          <Route path="benchmark" element={<BenchmarkPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
