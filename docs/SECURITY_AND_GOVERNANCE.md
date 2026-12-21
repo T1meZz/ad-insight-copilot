@@ -45,6 +45,10 @@ There is no code that can write to a real platform. The policy engine also refus
 - Formulas are parsed with a whitelist and never executed.
 - Uploads are limited to 20 MB and 100,000 rows.
 
+## Public demo
+
+`PUBLIC_DEMO=true` is the only mode meant for the internet. It isolates visitors, refuses uploads and does not start with a model or key configured. See [PUBLIC_DEMO.md](PUBLIC_DEMO.md).
+
 ## Known gaps
 
 - **No authentication or roles.** Reviewer names are free text. Do not expose the app to a network.

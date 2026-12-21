@@ -1,0 +1,18 @@
+# Render Blueprint for the public demo. Render reads this file from the repository root.
+# No keys or databases: the demo uses simulated data and rule-based text.
+services:
+  - type: web
+    name: adinsight-copilot-demo
+    runtime: docker
+    plan: free
+    region: singapore          # cannot be changed later; others: oregon, ohio, virginia, frankfurt
+    branch: main
+    dockerfilePath: ./deploy/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: "off"   # deploy by hand; use "commit" to follow main
+    envVars:
+      - key: DEMO_MAX_VISITORS
+        value: "15"
+      - key: DEMO_IDLE_MINUTES
+        value: "60"

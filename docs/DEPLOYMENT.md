@@ -55,6 +55,8 @@ docker compose up --build
 
 > **Not verified:** Docker was not available on the machine this was built on, so the compose setup is written carefully but **untested**. If something fails, the local setup above is the tested path.
 
+To put a demo on the internet, use the separate image described in [PUBLIC_DEMO.md](PUBLIC_DEMO.md). The setup above has no sign-in and no visitor separation.
+
 ## 3. Configuration (`.env`)
 
 | Variable | Default | Meaning |
