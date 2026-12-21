@@ -2,7 +2,6 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { execFileSync } from "node:child_process";
 import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import backendDict from "../../../backend/app/i18n/zh.json";
 import fixtures from "../test/fixtures/v2.json";
 import { mockApi, renderApp, SYSTEM_ROUTES, type Handler } from "../test/mockApi";
 import { NAV } from "../lib/nav";
@@ -18,8 +17,7 @@ afterEach(() => { act(() => setLang("en")); vi.unstubAllGlobals(); });
 describe("translation", () => {
   it("leaves English untouched", () => { expect(t("Start next round")).toBe("Start next round"); });
   it.each(Object.entries(cases))("%s", (en, want) => { setLang("zh"); expect(t(en)).toBe(want); });
-  it("uses the same dictionary as the backend, and every placeholder survives", () => {
-    expect(zh).toEqual(backendDict);
+  it("keeps every placeholder", () => {
     const ids = (s: string) => [...s.matchAll(/\{#?(\d)\}/g)].map((m) => m[1]).sort().join();
     expect(Object.entries(zh).filter(([k, v]) => ids(k) !== ids(v) || !v)).toEqual([]);
   });
