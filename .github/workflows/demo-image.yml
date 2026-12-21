@@ -1,0 +1,19 @@
+# Builds the public demo image and checks it inside a container as small as the free host. Deploys nothing.
+name: Demo image
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["deploy/**", "backend/**", "frontend/**", "render.yaml", ".dockerignore", ".github/workflows/demo-image.yml"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f deploy/Dockerfile -t adinsight-demo .
+      - run: docker run -d --name demo --memory 512m --memory-swap 512m -p 10000:10000 adinsight-demo
+      - run: python3 deploy/smoke_test.py http://localhost:10000
+      - if: always()
+        run: docker stats --no-stream demo; docker logs demo | tail -50

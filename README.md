@@ -104,7 +104,7 @@ The perfect diagnosis score mainly shows that the test cases are easy. The simul
 make test
 ```
 
-330 backend and 137 frontend tests, including API failures, timeouts after a change was applied, restarts in the middle of a step, failed rollbacks, late conversions and blocked policies. See [TEST_REPORT.md](docs/TEST_REPORT.md).
+338 backend and 139 frontend tests, including API failures, timeouts after a change was applied, restarts in the middle of a step, failed rollbacks, late conversions and blocked policies. See [TEST_REPORT.md](docs/TEST_REPORT.md).
 
 ## Limitations
 
@@ -126,6 +126,7 @@ make test
 | [SECURITY_AND_GOVERNANCE.md](docs/SECURITY_AND_GOVERNANCE.md) | Autonomy levels, policies, known gaps |
 | [DSP_CONNECTOR_GUIDE.md](docs/DSP_CONNECTOR_GUIDE.md) | How to add a real platform |
 | [DEMO_GUIDE.md](docs/DEMO_GUIDE.md) | Ten-minute walkthrough |
+| [PUBLIC_DEMO.md](docs/PUBLIC_DEMO.md) | Public demo: deployment, limits, risks |
 | [DEPLOYMENT.md](docs/DEPLOYMENT.md) | Setup, configuration, upgrade |
 | [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), [CHANGELOG.md](CHANGELOG.md) | Plan, status, changes |
 | [PLANNING.md](docs/PLANNING.md) | Original plan of the first version |

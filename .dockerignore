@@ -1,0 +1,13 @@
+# Only what the image needs. Nothing local (.env, databases, keys) can enter the build.
+*
+!frontend
+!backend/app
+!backend/data
+!backend/scripts
+!backend/requirements.txt
+!docs/eval/benchmark_v2.json
+**/node_modules
+**/dist
+**/__pycache__
+**/.env*
+**/*.db*

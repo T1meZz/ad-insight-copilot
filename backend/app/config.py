@@ -7,7 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -51,6 +51,25 @@ class Settings(BaseSettings):
     # V2
     connector_backoff_s: float = 0.2          # first retry delay; doubles each time
     sync_scheduler_enabled: bool = False      # opt-in: periodic read-only sync inside the API process
+
+    # Public demo (deploy/Dockerfile). Every visitor gets a private, temporary copy of the seeded database.
+    public_demo: bool = False
+    demo_template_db: Path | None = None
+    demo_sandbox_dir: Path = Path("/tmp/adinsight-demo")
+    demo_max_visitors: int = 30
+    demo_idle_minutes: int = 60
+    frontend_dist: Path | None = None         # serve the built frontend from this process
+
+    @model_validator(mode="after")
+    def _safe_public_demo(self) -> "Settings":
+        if self.public_demo:
+            if self.llm_provider != "mock" or self.llm_api_key:
+                raise ValueError("PUBLIC_DEMO allows only LLM_PROVIDER=mock and no API key: visitors would spend your quota.")
+            if not self.demo_template_db or not self.demo_template_db.exists():
+                raise ValueError("PUBLIC_DEMO needs DEMO_TEMPLATE_DB. Create it with scripts/seed_public_demo.py.")
+            self.sync_scheduler_enabled = False
+            self.cors_origins = []
+        return self
 
     @property
     def llm_is_mock(self) -> bool:

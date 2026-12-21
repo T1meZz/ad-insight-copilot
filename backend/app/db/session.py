@@ -1,4 +1,5 @@
 from collections.abc import Generator
+from contextvars import ContextVar
 from pathlib import Path
 
 from sqlalchemy import create_engine, event
@@ -29,7 +30,13 @@ def _make_engine(url: str) -> Engine:
 
 
 engine = _make_engine(get_settings().database_url)
-SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+_default = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+# Set per request by the public demo, so each visitor works on a private copy. Unset everywhere else.
+session_scope: ContextVar[sessionmaker | None] = ContextVar("session_scope", default=None)
+
+
+def SessionLocal() -> Session:  # noqa: N802 - keeps the name used across the app
+    return (session_scope.get() or _default)()
 
 
 def init_db(bind: Engine | None = None) -> None:

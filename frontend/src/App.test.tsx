@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NAV } from "./lib/nav";
 import { mockApi, renderApp, SYSTEM_ROUTES } from "./test/mockApi";
@@ -36,5 +36,21 @@ describe("App shell", () => {
     mockApi({ ...SYSTEM_ROUTES, "GET /datasets": () => [] });
     renderApp("/does-not-exist");
     expect(screen.getByText("Page not found")).toBeInTheDocument();
+  });
+
+  it("shows the demo notice only on a public demo and asks before resetting", async () => {
+    const { calls } = mockApi({ ...SYSTEM_ROUTES, "GET /datasets": () => [], "GET /demo/status": () => ({ public_demo: true, idle_minutes: 60 }), "POST /demo/reset": () => new Response(JSON.stringify({ detail: { message: "Another action is still running." } }), { status: 409 }) });
+    renderApp("/");
+    fireEvent.click(await screen.findByRole("button", { name: "Reset my demo" }));
+    expect(calls.some((c) => c.method === "POST")).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Delete my changes" }));
+    expect(await screen.findByText("Another action is still running.")).toBeInTheDocument();
+  });
+
+  it("shows no demo notice on a normal installation", async () => {
+    mockApi({ ...SYSTEM_ROUTES, "GET /datasets": () => [], "GET /demo/status": () => ({ public_demo: false, idle_minutes: 60 }) });
+    renderApp("/");
+    await screen.findByText("Mock LLM");
+    expect(screen.queryByRole("note")).not.toBeInTheDocument();
   });
 });

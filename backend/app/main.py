@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import logging
 import threading
 
+from app import public_demo
 from app.api import anomalies, datasets, evaluation, insights, kb, llm, metrics, reports, system, v2
 from app.config import get_settings
 from app.db.session import init_db
@@ -68,6 +69,8 @@ def create_app() -> FastAPI:
         description="AI-powered Advertising Insight & Sales Enablement Assistant. "
         "All business metrics are computed deterministically in Python.",
         lifespan=lifespan,
+        docs_url=None if settings.public_demo else "/docs", redoc_url=None if settings.public_demo else "/redoc",
+        openapi_url=None if settings.public_demo else "/openapi.json",
     )
     app.add_middleware(
         CORSMiddleware,
@@ -87,6 +90,11 @@ def create_app() -> FastAPI:
     app.include_router(evaluation.router, prefix="/api")
     app.include_router(v2.router, prefix="/api")
     v2.install_error_handlers(app)
+    app.include_router(public_demo.router, prefix="/api")
+    if settings.frontend_dist:
+        public_demo.serve_frontend(app, settings.frontend_dist)
+    if settings.public_demo:
+        app.add_middleware(public_demo.SandboxMiddleware, sandboxes=public_demo.Sandboxes(settings))
     return app
 
 

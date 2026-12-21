@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Public demo mode with a private, temporary database for every visitor, a single-container image, a Render Blueprint, a smoke test and a workflow that checks the image. Off by default.
+
 ## 0.3.0 (2026-12-21)
 
 ### Added
