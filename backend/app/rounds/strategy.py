@@ -18,6 +18,7 @@ from app.business.profiles import BusinessProfile
 from app.learning import beliefs as bl
 
 UNIT = {"currency": "currency", "ratio": "ratio", "multiple": "multiple", "count": "count", "number": "multiple"}
+REPEAT_DISCOUNT = 0.25
 CATALOGUE: dict[str, dict[str, Any]] = {
     "landing_page_fix": {"label": "Repair the landing or conversion page", "pct": None, "reversible": "Restore the previous page"},
     "creative_refresh": {"label": "Replace fatigued creatives", "pct": None, "reversible": "Restore the previous creatives"},
@@ -121,7 +122,7 @@ def _mock(req: LLMRequest) -> dict[str, Any]:
                      "evidence": [k], "alternative_explanations": ["Small problems may be hidden by averaging"], "missing_evidence": ["Creative-level data"], "confidence": "low"})
     n = len(c["incidents"])
     lead = "No incident was detected." if not n else f"The largest contributor to the {c['kpi_name']} change is {c['incidents'][0]['root_name']}."
-    cands = [x for x in rule_candidates(c) if not c["failed"].get(_sig(x["action_type"], x["target"], x["pct"]))]
+    cands = [x for x in rule_candidates(c) if _sig(x["action_type"], x["target"], x["pct"]) not in c["failed"]]
     return {"summary": f"{c['kpi_name']} moved {{{{{k}}}}} against the reference window. {lead}", "hypotheses": hyps,
             "strategies": [{a: b for a, b in x.items() if not a.startswith("_")} for x in cands[:3]]}
 
@@ -219,7 +220,7 @@ def validate(data: dict[str, Any] | None, pack: FactPack, prov: dict[str, Any], 
                 checks["references"].append(f"{kind} {i}: unknown incident {x.incident}")
     for i, s in enumerate(out.strategies, 1):
         checks["unsupported_actions"] += [f"strategy {i}: {e}" for e in check_candidate(s, ctx["settings"])]
-        if ctx["failed"].get(_sig(s.action_type, s.target, s.pct)):
+        if _sig(s.action_type, s.target, s.pct) in ctx["failed"]:
             checks["history"].append(f"strategy {i}: repeats a change that already failed on this campaign")
     rep["passed"] = not any(checks.values())
     return out, rep
@@ -254,6 +255,12 @@ def propose(db: Session | None, profile: BusinessProfile, analysis: dict[str, An
     """history: this campaign's relevant memory rows. The simulator's hidden state is never an input here."""
     pack, prov = build_facts(analysis, profile, history)
     kpi = profile.metric(profile.primary_kpi)
+    # an unproven change is not a failure and never moves a belief, but testing it again should wait behind untested ideas
+    unproven: dict[str, int] = {}
+    for h in history:
+        if not bl.counted(h["outcome"]):
+            k = _sig(h["action_type"], h["target_entity"], h["params"].get("pct"))
+            unproven[k] = unproven.get(k, 0) + 1
     failed = {_sig(h["action_type"], h["target_entity"], h["params"].get("pct")): h["round_number"] for h in history if h["outcome"] in bl.FAILURE}
     ctx = {"incidents": [{k: i[k] for k in ("key", "root_metric", "root_name", "change", "kpi_share", "segment", "severity", "onset", "path")} for i in analysis["incidents"]],
            "facts": pack.as_list(), "fact_ids": {f.key: f.id for f in pack.facts}, "settings": settings, "ad_groups": analysis["ad_groups"], "kpi": kpi.metric_id, "kpi_name": kpi.metric_name,
@@ -304,10 +311,11 @@ def propose(db: Session | None, profile: BusinessProfile, analysis: dict[str, An
         bk = (profile.business_type, s.action_type, trig, bl.param_bucket(s.action_type, params))
         b = bl.lookup(beliefs, bk)
         weight = abs(inc[s.incident]["kpi_share"] or 0.3) if s.incident in inc else 0.3
+        tried = unproven.get(_sig(s.action_type, s.target, s.pct), 0)
         cur, new = describe_action(s.action_type, s.target, params, settings)
         cands.append({"action_type": s.action_type, "target": s.target, "params": params, "trigger_metric": trig, "current_value": cur, "proposed_value": new,
                       "rationale": rd(s.rationale), "expected_effect": rd(s.expected_effect), "evidence": s.evidence,
-                      "ranking": {"score": round(b["mean"] * weight, 4), "success_belief": b["mean"], "belief_ci": [b["ci_low"], b["ci_high"]], "validated_results": b["successes"] + b["failures"], "kpi_weight": weight,
-                                  "formula": "mean success belief x share of the KPI change"}})
+                      "ranking": {"score": round(b["mean"] * weight * REPEAT_DISCOUNT**tried, 4), "unproven_tests_here": tried, "success_belief": b["mean"], "belief_ci": [b["ci_low"], b["ci_high"]], "validated_results": b["successes"] + b["failures"], "kpi_weight": weight,
+                                  "formula": "mean success belief x share of the KPI change x 0.25 for each earlier unproven test on this campaign"}})
     cands.sort(key=lambda c: -c["ranking"]["score"])
     return {**base, "ok": True, "summary": rd(out.summary), "hypotheses": [{**h.model_dump(), "title": rd(h.title), "explanation": rd(h.explanation), "evidence_type": "business_hypothesis"} for h in out.hypotheses], "strategies": cands}

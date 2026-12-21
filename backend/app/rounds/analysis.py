@@ -15,6 +15,7 @@ from app.business.metric_graph import MetricGraph, compute, is_worse, mix_rate, 
 from app.business.profiles import BusinessProfile, MetricDefinition
 
 CONCENTRATED = 0.70
+DOMINANT = 0.50
 
 
 def plain(x: Any) -> Any:
@@ -109,8 +110,19 @@ def analyze(df: pd.DataFrame, profile: BusinessProfile, ref: tuple[date, date], 
     share = {d["metric_id"]: d for d in (attribution or {}).get("drivers", [])}
     dims = [d for d in cap["dimensions"] if d != "arm"]
     roots = [k for k in flagged if not any(u in flagged for u in graph.upstream(k))]
-    incidents = []
+    # a cost or return metric can cross its threshold while its driver stays just below: follow the dominant driver down
+    info = {x["metric_id"]: x for x in rows}
+    refined: dict[str, list[str]] = {}
     for r in roots:
+        node = r
+        s = shapley(graph, r, vb, vc)
+        if s and s["drivers"][0]["share"] and s["drivers"][0]["share"] >= DOMINANT:
+            d = info[s["drivers"][0]["metric_id"]]
+            if d["worse"] and d["p_value"] is not None and d["p_value"] < profile.anomaly_alpha:
+                node = d["metric_id"]
+        refined.setdefault(node, []).append(r)
+    incidents = []
+    for r in refined:
         m = graph.metrics[r]
         drill = _drill(base, cur, m, [d for d in dims if d != "geo"])
         conc = next((d for d in ("device", "audience", "ad_group") if drill.get(d, {}).get("concentrated")), None)

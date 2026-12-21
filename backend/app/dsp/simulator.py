@@ -35,7 +35,8 @@ ACTIONS = ["landing_page_fix", "creative_refresh", "audience_expand", "budget_ch
 
 
 def new_world(business_type: str, seed: int, start: date, issues: list[dict[str, Any]] | None = None, drift: float = 0.0, budget_scale: float = 1.0, fatigue_scale: float = 1.0) -> dict[str, Any]:
-    """issues: [{day, field, device, mult}] multiply a true rate from that day on (a hidden incident)."""
+    """issues: [{day, field, device, mult}] multiply a true rate from that day on (a hidden incident).
+    `unfixable`: the cause is not the page, so repairing the page does not help."""
     b = BUSINESS[business_type]
     rng = np.random.default_rng([seed, 991])
     groups = []
@@ -97,6 +98,9 @@ def _cell(world: dict[str, Any], g: dict[str, Any], gi: int, geo: dict[str, Any]
     noise = (lambda s, r: 1.0) if expected else (lambda s, r: float(r.lognormal(0, s)))
     market = math.exp(world["drift"] * day) * (1 if expected else float(np.random.default_rng([seed, day, 77]).lognormal(0, .03)))
     cpm = b["cpm"] * g["cpm"] * market * g["bid"] ** 0.6 * (g["budget"] / g["ref_budget"]) ** 0.30 * noise(.04, shared)
+    for iss in world["issues"]:
+        if iss["field"] == "cpm" and day >= iss["day"] and iss.get("device") in (None, g["device"]):
+            cpm *= iss["mult"]
     spend = g["budget"] * geo["share"] * share * noise(.03, shared)
     imp_mean = spend / cpm * 1000
     draw = (lambda n, p, r: n * p) if expected else (lambda n, p, r: int(r.binomial(int(n), min(max(p, 0), 1))))
@@ -117,7 +121,7 @@ def _cell(world: dict[str, Any], g: dict[str, Any], gi: int, geo: dict[str, Any]
         if f == b["landing"]:
             p *= g["conv"] * g["dilution"] * geo["conv"] * learn * s_conv * (g["landing"] if g.get("landing_fixed") else 1.0)
         for iss in world["issues"]:
-            if iss["field"] == f and day >= iss["day"] and iss.get("device") in (None, g["device"]) and not (f == b["landing"] and g.get("landing_fixed")):
+            if iss["field"] == f and day >= iss["day"] and iss.get("device") in (None, g["device"]) and (iss.get("unfixable") or not (f == b["landing"] and g.get("landing_fixed"))):
                 p *= iss["mult"]
         row[f] = draw(row[parent], p, own)
     if b["value"]:

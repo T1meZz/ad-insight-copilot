@@ -12,11 +12,13 @@ from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.benchmark import suite
 from app.business import capability, mapping as mp
 from app.business.formula import FormulaError
 from app.business.profiles import BusinessProfile
+from app.config import REPO_DIR
 from app.core.ingestion import IngestionError
-from app.db.models_v2 import (Approval, AuditLog, BusinessProfileRow, CampaignV2, EvaluationRow, ExecutionRecord, ExperimentRow, FactRow, OptimizationRound, PerfRow,
+from app.db.models_v2 import (Approval, AuditLog, BenchmarkRun, BusinessProfileRow, CampaignV2, EvaluationRow, ExecutionRecord, ExperimentRow, FactRow, OptimizationRound, PerfRow,
                               PolicyVersion, StrategyRow, SyncJob)
 from app.db.session import get_db
 from app.dsp import store
@@ -438,6 +440,62 @@ def run_demo(key: str, db: DB, ws: WS) -> dict[str, Any]:
         return campaign_dict(db, demo.create(db, ws, key))
     finally:
         _demo_lock.release()
+
+
+# ------------------------------------------------------------------ benchmark
+SUITE_ARGS = {"per_kind": 4, "seed": 5000}
+
+
+class BenchIn(BaseModel):
+    kind: str = Field(default="diagnosis", pattern="^diagnosis$")
+
+
+@router.get("/benchmark")
+def benchmark(db: DB) -> dict[str, Any]:
+    f = REPO_DIR / "docs" / "eval" / "benchmark_v2.json"
+    runs = list(db.scalars(select(BenchmarkRun).order_by(BenchmarkRun.id.desc()).limit(50)))
+    systems = []
+    for k, name in suite.SYSTEMS.items():
+        r = next((r for r in runs if r.system == k), None)
+        systems.append({"key": k, "name": name, "status": "evaluated" if r else "not_evaluated", "run": r and {**row(r, "cases")}})
+    return {"systems": systems, "runs": [row(r, "cases") for r in runs], "full_run": json.loads(f.read_text()) if f.exists() else None, "suite": {"version": suite.SUITE, **SUITE_ARGS}, "rubric": suite.RUBRIC}
+
+
+@router.post("/benchmark/run", status_code=201)
+def run_benchmark(b: BenchIn, db: DB) -> dict[str, Any]:
+    from app.config import get_settings
+
+    s, res = get_settings(), suite.run_diagnosis(**SUITE_ARGS)
+    r = BenchmarkRun(system="C", kind=b.kind, source="executed", config={**res["config"], "llm": s.llm_model, "llm_is_mock": s.llm_is_mock}, summary=res["summary"], cases=res["cases"])
+    db.add(r)
+    db.commit()
+    return row(r)
+
+
+@router.get("/benchmark/bundle")
+def benchmark_bundle() -> Response:
+    return Response(suite.bundle(**SUITE_ARGS), media_type="application/zip", headers={"Content-Disposition": 'attachment; filename="adinsight-benchmark-tasks.zip"'})
+
+
+class ImportIn(BaseModel):
+    system: str = Field(pattern="^[AB]$")
+    agent: str = Field(min_length=2, max_length=100, description="Product and model that produced the answers")
+    run_date: date
+    operator: str = Field(min_length=1, max_length=80)
+    answers: list[dict[str, Any]] = Field(min_length=1, max_length=500)
+
+
+@router.post("/benchmark/import", status_code=201)
+def benchmark_import(b: ImportIn, db: DB) -> dict[str, Any]:
+    """The same scorer as system C. Results stay labelled as imported: the app did not run the agent."""
+    try:
+        res = suite.score_import(b.answers, **SUITE_ARGS)
+    except (ValueError, ValidationError) as e:
+        raise HTTPException(422, f"The answers cannot be scored: {str(e)[:300]}") from e
+    r = BenchmarkRun(system=b.system, kind="diagnosis", source="imported", config={**res["config"], "agent": b.agent, "run_date": str(b.run_date), "operator": b.operator}, summary=res["summary"], cases=res["cases"])
+    db.add(r)
+    db.commit()
+    return row(r)
 
 
 def install_error_handlers(app: Any) -> None:
