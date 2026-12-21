@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import threading
 from datetime import date
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 import pandas as pd
 from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Response, UploadFile
@@ -24,6 +24,7 @@ from app.db.session import get_db
 from app.dsp import store
 from app.dsp.connectors import ConnectorError, catalogue
 from app.governance.policy import AUTONOMY, PolicyConfig
+from app.i18n import translate, translate_markdown
 from app.learning import bandit
 from app.rounds import crossround as xr
 from app.rounds import demo
@@ -169,7 +170,7 @@ def compare(cid: int, a: int, b: int, db: DB, ws: WS) -> dict[str, Any]:
 
 
 @router.get("/campaigns/{cid}/report")
-def report(cid: int, db: DB, ws: WS, kind: str = "lifecycle", format: str = "json", round_number: int | None = None) -> Any:
+def report(cid: int, db: DB, ws: WS, kind: str = "lifecycle", format: str = "json", round_number: int | None = None, lang: Literal["en", "zh"] = "en") -> Any:
     c = sv.campaign_of(db, ws, cid)
     if kind not in xr.REPORTS or format not in ("json", "md", "html"):
         raise HTTPException(422, "Unknown report kind or format.")
@@ -177,12 +178,15 @@ def report(cid: int, db: DB, ws: WS, kind: str = "lifecycle", format: str = "jso
         text = xr.report_markdown(db, c, kind, round_number)
     except KeyError as e:
         raise HTTPException(404, e.args[0]) from e
-    fn = f"campaign-{cid}-{kind}{'' if round_number is None else f'-r{round_number}'}"
+    title = xr.REPORTS[kind]
+    if lang == "zh":
+        text, title = translate_markdown(text), translate(title)
+    fn = f"campaign-{cid}-{kind}{'-zh' if lang == 'zh' else ''}{'' if round_number is None else f'-r{round_number}'}"
     if format == "md":
         return Response(text, media_type="text/markdown; charset=utf-8", headers={"Content-Disposition": f'attachment; filename="{fn}.md"'})
     if format == "html":
-        return Response(xr.report_html(text, xr.REPORTS[kind]), media_type="text/html; charset=utf-8")
-    return {"kind": kind, "title": xr.REPORTS[kind], "markdown": text}
+        return Response(xr.report_html(text, title, lang), media_type="text/html; charset=utf-8")
+    return {"kind": kind, "title": title, "markdown": text}
 
 
 # ------------------------------------------------------------------ rounds

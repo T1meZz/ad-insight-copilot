@@ -134,7 +134,7 @@ export default function KnowledgeBasePage() {
                       )}
                     </div>
                     <article className="px-6 py-5" data-testid="kb-document">
-                      <Markdown>{doc.data.content?.trim() ? (doc.data.content.startsWith("# ") ? doc.data.content : `# ${doc.data.title}\n\n${doc.data.content}`) : "_Empty document._"}</Markdown>
+                      <Markdown original>{doc.data.content?.trim() ? (doc.data.content.startsWith("# ") ? doc.data.content : `# ${doc.data.title}\n\n${doc.data.content}`) : "_Empty document._"}</Markdown>
                     </article>
                   </>
                 )}

@@ -1,5 +1,6 @@
 import type { BadgeTone } from "../components/ui/Badge";
 import type { Outcome, Params, RoundState, Unit } from "../api/v2";
+import { locale } from "../i18n/core";
 import { DASH, formatChange } from "./format";
 
 export function fmtUnit(v: number | null | undefined, unit: Unit): string {
@@ -44,6 +45,6 @@ export const METHOD: Record<string, string> = { ab_test: "A/B test", did: "Diffe
 export const metricLabel = (id: string) => (/^(cpm|ctr|cpc|cvr|cpa|aov|gmv|roas|cpi|cpl|cpql|cac|ltv|vtr|cpe)$/.test(id) ? id.toUpperCase() : pretty(id));
 export const targetLabel = (t: string) => (t === "campaign" ? "whole campaign" : t);
 export const pretty = (s: string) => { const t = s.replace(/_/g, " ").toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); };
-export const fmtTime = (iso: string | null) => (iso ? new Date(iso.endsWith("Z") || iso.includes("+") ? iso : `${iso}Z`).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : DASH);
+export const fmtTime = (iso: string | null) => (iso ? new Date(iso.endsWith("Z") || iso.includes("+") ? iso : `${iso}Z`).toLocaleString(locale(), { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : DASH);
 /** Good, bad or neutral for a change, given which direction is better. */
 export const toneOf = (v: number | null | undefined, better: string) => (v == null || Math.abs(v) < 0.01 || better === "neutral" ? "text-slate-600" : v > 0 === (better === "higher") ? "text-emerald-700" : "text-rose-700");

@@ -1,4 +1,6 @@
 import ReactMarkdown, { type Components } from "react-markdown";
+import type { ReactNode } from "react";
+import { untranslated } from "../../i18n/core";
 import remarkGfm from "remark-gfm";
 
 // module constant: new component functions on every render would remount the whole document
@@ -11,6 +13,7 @@ const COMPONENTS: Components = {
   ol: ({ children }) => <ol className="mb-3 list-decimal space-y-1 pl-5">{children}</ol>,
   blockquote: ({ children }) => <blockquote className="mb-3 rounded-md bg-amber-50 px-3 py-2 text-amber-900 ring-1 ring-inset ring-amber-200">{children}</blockquote>,
   code: ({ children }) => <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[12px] text-slate-800">{children}</code>,
+  li: ({ children }) => <li>{children}</li>,
   strong: ({ children }) => <strong className="font-semibold text-slate-900">{children}</strong>,
   table: ({ children }) => <div className="mb-3 overflow-x-auto"><table className="min-w-full text-xs">{children}</table></div>,
   // keep remark-gfm's column alignment (style.textAlign) so numeric columns stay right-aligned
@@ -19,13 +22,17 @@ const COMPONENTS: Components = {
   a: ({ children, href }) => <a href={href} className="text-brand-600 underline" target="_blank" rel="noreferrer">{children}</a>,
 };
 
-/** Markdown with app typography. Raw HTML in documents is not rendered. */
-export function Markdown({ children }: { children: string }) {
+type Render = (p: object) => ReactNode;
+const ORIGINAL = Object.fromEntries(Object.entries(COMPONENTS).map(([k, f]) => [k, (p: object) => untranslated(() => (f as Render)(p))])) as Components;
+
+/** `original` shows the text exactly as written, also in the Chinese interface.
+ *  Markdown with app typography. Raw HTML in documents is not rendered. */
+export function Markdown({ children, original }: { children: string; original?: boolean }) {
   return (
     <div className="text-sm leading-relaxed text-slate-700">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
-        components={COMPONENTS}
+        components={original ? ORIGINAL : COMPONENTS}
       >
         {children}
       </ReactMarkdown>

@@ -77,6 +77,19 @@ The full map is in `app/rounds/states.py`. On start, interrupted steps go back t
 
 `MockDSP` keeps a `world` with hidden parameters: fatigue, saturation, drift, hidden incidents. The agent sees only connector output: reported rows and visible settings. True effects are stored apart and served by `/simulation/{id}/truth` after a round is decided. A test checks that hidden names never appear in a model request.
 
+## Languages
+
+English is the source language. The Chinese interface looks up text when it is rendered, so pages contain plain English and need no translation calls.
+
+- `frontend/src/i18n/jsx-runtime.ts` wraps React's JSX factory. It joins neighbouring text in an HTML element, such as `Round `, `3`, ` is closed`, and translates it as one sentence. Titles, labels and placeholders are included.
+- `zh.json` maps English to Chinese. `{0}` stands for any text, `{#0}` for a number or date, `[s]` for an optional plural. A placeholder never crosses a sentence end.
+- Unknown text stays in English. Names, formulas and submitted values are not changed. `translate="no"` and `<Markdown original>` turn translation off.
+- Charts from Recharts are outside our JSX, so their labels call `t()`.
+- `backend/app/i18n` applies the same dictionary to exported reports. Tests check that both copies and their results match.
+- Stored data, model prompts and validation stay in English. The validators only understand English, so translated text is never what a person approves.
+
+To add wording, edit both `zh.json` files. To add a language, add a dictionary and an entry in `core.ts`.
+
 ## API
 
 All paths start with `/api/v2`. Interactive documentation is at `/docs`.
@@ -87,7 +100,7 @@ All paths start with `/api/v2`. Interactive documentation is at `/docs`.
 | `POST /mapping/preview`, `/mapping/import` | Suggest a mapping, import after confirmation |
 | `GET, POST /campaigns`, `GET /campaigns/{id}` | List, create, read with timeline and conclusions |
 | `PUT /campaigns/{id}/autonomy`, `/schedule` | Autonomy level, sync schedule |
-| `GET /campaigns/{id}/compare`, `/report` | Compare rounds, reports (`json`, `md`, `html`) |
+| `GET /campaigns/{id}/compare`, `/report` | Compare rounds, reports (`json`, `md`, `html`; `lang=en` or `zh`) |
 | `POST /campaigns/{id}/rounds`, `GET /rounds/{id}`, `/facts` | Start and read rounds |
 | `POST /rounds/{id}/{step}` | `analyze`, `propose`, `execute`, `evaluate`, `finish`, `close`, `cancel`, `retry`, `emergency-rollback` |
 | `POST /rounds/{id}/strategies/add`, `/strategies/{id}/review` | Add, approve or reject |

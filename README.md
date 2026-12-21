@@ -1,5 +1,7 @@
 # AdInsight Copilot
 
+**English** | [中文](README.zh-CN.md)
+
 **An advertising optimization agent that diagnoses campaigns, tests one approved change at a time, and learns only from results that a controlled test supports.**
 
 ![Five optimization rounds with effects, intervals, results and decisions](docs/screenshots/v2-timeline.jpg)
@@ -40,6 +42,7 @@ The interface keeps four kinds of statement apart: observed fact, mathematical a
 | Metric graph, attribution, causal chain | **Implemented** | The graph contains only what the data supports |
 | Optimization rounds with state machine, snapshots, audit log | **Implemented** | Failed, interrupted and rolled-back rounds are covered by tests |
 | A/B and difference-in-differences evaluation | **Implemented** | Checked against known effects: see [Results](#results) |
+| English and Chinese interface | **Implemented** | Switch in the top bar, English by default. Client reports and knowledge documents stay in English |
 | Policy engine, approval, execution, rollback | **Implemented** | Limits are demo values |
 | Strategy memory and Bayesian beliefs | **Implemented** | Inconclusive results never change a belief |
 | DSP connection, sync, execution | **Simulated** | Mock DSP only. The connector interface is ready for real platforms |
@@ -101,12 +104,13 @@ The perfect diagnosis score mainly shows that the test cases are easy. The simul
 make test
 ```
 
-327 backend and 101 frontend tests, including API failures, timeouts after a change was applied, restarts in the middle of a step, failed rollbacks, late conversions and blocked policies. See [TEST_REPORT.md](docs/TEST_REPORT.md).
+330 backend and 137 frontend tests, including API failures, timeouts after a change was applied, restarts in the middle of a step, failed rollbacks, late conversions and blocked policies. See [TEST_REPORT.md](docs/TEST_REPORT.md).
 
 ## Limitations
 
 - No real advertising data, ad account or language model has been used with the optimization loop.
 - The simulator has one campaign with four ad groups and twelve regions. Real auctions are messier.
+- In the Chinese interface, free text from a real language model stays in English, because the number and causal checks are written for English.
 - One local user, no authentication. Workspaces separate data but are not access control.
 - One test at a time per campaign. Tests have a fixed length.
 - Docker files exist but have not been run.

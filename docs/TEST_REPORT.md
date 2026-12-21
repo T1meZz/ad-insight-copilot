@@ -4,6 +4,22 @@ This report records only commands that were actually run and their real output. 
 
 **Environment:** macOS (Darwin 25.6), Python 3.12.16, Node 20.20.2 (conda env `adinsight`), Chrome headless for screenshots. No Docker, no LLM API key.
 
+## 0.3.0 status (2026-12-21)
+
+```
+Backend   330 passed        (3 new)
+Frontend  137 passed        (36 new)
+Build     passes
+```
+
+- Eleven V2 page states are rendered in Chinese and searched for English sentences that were left over.
+- Chinese and English reports contain exactly the same numbers.
+- Both translators use the same dictionary and give the same results for a shared list of examples.
+- Values submitted from translated lists stay unchanged.
+- In a browser with real V1 data, all pages were scanned for missing translations and the gaps were filled.
+
+**Found by the browser check:** the development server loaded a second copy of the translation code, so switching changed dates but not text. Unit tests had passed. The configuration is fixed and has its own test.
+
 ## V2 status (2026-12-21)
 
 ```
@@ -38,7 +54,7 @@ The backend suite was run in four parallel processes and the coverage data combi
 | Unproven strategies kept their rank | The same test was repeated every round |
 | Bandit prior did not match the noise level | Too much exploration, higher regret |
 
-**One unstable run:** a V1 test, "generation errors are shown", timed out once while five other jobs ran on the same machine. It passed five times alone and in every full run since.
+**Correction:** a V1 test, "generation errors are shown", failed occasionally. An earlier version of this report blamed machine load. The real cause was a race in the report form: a client name typed just as the campaign list finished loading could be cleared. It is fixed in 0.3.0.
 
 **Not tested:** a real language model in the strategy step, any real advertising platform, Docker, a clean machine, several users at once.
 

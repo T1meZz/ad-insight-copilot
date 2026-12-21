@@ -1,6 +1,7 @@
 import { lazy } from "react";
 import { Route, Routes } from "react-router-dom";
 import { AppLayout } from "./components/layout/AppLayout";
+import { useLang } from "./i18n/core";
 import { DatasetProvider } from "./context/DatasetContext";
 import CampaignAnalyticsPage from "./pages/CampaignAnalyticsPage";
 import CampaignDetailPage from "./pages/CampaignDetailPage";
@@ -19,8 +20,9 @@ const BusinessPage = lazy(() => import("./pages/v2/BusinessPage"));
 const BenchmarkPage = lazy(() => import("./pages/v2/BenchmarkPage"));
 
 export default function App() {
+  const lang = useLang();   // a new key redraws every page in the chosen language
   return (
-    <DatasetProvider>
+    <DatasetProvider key={lang}>
       <Routes>
         <Route element={<AppLayout />}>
           <Route index element={<OverviewPage />} />

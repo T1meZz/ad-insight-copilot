@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 (2026-12-21)
+
+### Added
+- Chinese interface with a language switch in the top bar. English stays the default, and the choice is remembered.
+- Chinese optimization reports in the app, as Markdown and as HTML (`lang=zh`).
+- `README.zh-CN.md`.
+
+### Fixed
+- A client name typed just as the campaign list loaded could be cleared in the report form.
+
 ## 0.2.0 (2026-12-21)
 
 ### Added

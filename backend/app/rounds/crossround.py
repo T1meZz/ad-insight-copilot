@@ -168,12 +168,12 @@ def report_markdown(db: Session, c: CampaignV2, kind: str = "lifecycle", round_n
     return "\n".join(out)
 
 
-def report_html(text: str, title: str) -> str:
+def report_html(text: str, title: str, lang: str = "en") -> str:
     import html
 
     body = md.markdown(html.escape(text, quote=False).replace("&gt; ", "> "), extensions=["tables", "sane_lists"])
-    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{html.escape(title)}</title><style>
-body{{font:15px/1.55 system-ui,sans-serif;color:#1c2430;max-width:960px;margin:40px auto;padding:0 24px}}h1{{font-size:24px}}h2{{font-size:18px;margin-top:32px;border-top:1px solid #dde2e8;padding-top:20px}}h3{{font-size:15px}}
+    return f"""<!doctype html><html lang="{'zh-CN' if lang == 'zh' else 'en'}"><head><meta charset="utf-8"><title>{html.escape(title)}</title><style>
+body{{font:15px/1.55 system-ui,'PingFang SC','Microsoft YaHei',sans-serif;color:#1c2430;max-width:960px;margin:40px auto;padding:0 24px}}h1{{font-size:24px}}h2{{font-size:18px;margin-top:32px;border-top:1px solid #dde2e8;padding-top:20px}}h3{{font-size:15px}}
 table{{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}}th,td{{text-align:left;padding:6px 8px;border-bottom:1px solid #e5e8ec;vertical-align:top}}blockquote{{margin:12px 0;padding:8px 12px;background:#f3f5f8}}
 @media print{{body{{margin:0;max-width:none}}h2{{break-after:avoid}}tr{{break-inside:avoid}}}}</style></head><body>{body}</body></html>"""
 

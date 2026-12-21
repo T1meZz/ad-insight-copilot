@@ -4,6 +4,7 @@ import { Area, CartesianGrid, ComposedChart, Line, ReferenceArea, ResponsiveCont
 import { useTimeseries } from "../../api/hooks";
 import type { MetricKey, Scope } from "../../api/types";
 import { cn } from "../../lib/cn";
+import { t } from "../../i18n/core";
 import { CHART } from "../../lib/chartTheme";
 import { addDays, fmtDate, formatMetric } from "../../lib/format";
 import { METRIC_META, TREND_METRICS } from "../../lib/metrics";
@@ -112,16 +113,16 @@ export function TrendChart({ scope, title = "Performance trend", metrics = TREND
                   {visibleBands.map((b, i) => (
                     <ReferenceArea key={i} x1={b.x1} x2={b.x2} ifOverflow="visible" fill={CHART.anomalyFill}
                       fillOpacity={b.emphasis ? 1 : 0.5} stroke={b.emphasis ? CHART.anomalyStroke : "none"} strokeOpacity={0.6}
-                      label={b.emphasis ? { value: b.label, position: "insideTopLeft", fontSize: 10, fill: CHART.axisText } : undefined} />
+                      label={b.emphasis ? { value: t(b.label), position: "insideTopLeft", fontSize: 10, fill: CHART.axisText } : undefined} />
                   ))}
                   <Tooltip content={<TrendTooltip metric={metric} />} cursor={{ stroke: CHART.axisText, strokeWidth: 1 }} />
-                  <Area type="monotone" dataKey="current" name="Selected period" stroke="none" fill={CHART.series1} fillOpacity={0.1}
+                  <Area type="monotone" dataKey="current" name={t("Selected period")} stroke="none" fill={CHART.series1} fillOpacity={0.1}
                     isAnimationActive={false} legendType="none" connectNulls />
                   {showPrev && (
-                    <Line type="monotone" dataKey="previous" name="Previous period" stroke={CHART.comparison} strokeWidth={2}
+                    <Line type="monotone" dataKey="previous" name={t("Previous period")} stroke={CHART.comparison} strokeWidth={2}
                       dot={false} activeDot={{ r: 4, stroke: CHART.surface, strokeWidth: 2 }} isAnimationActive={false} connectNulls />
                   )}
-                  <Line type="monotone" dataKey="current" name="Selected period" stroke={CHART.series1} strokeWidth={2}
+                  <Line type="monotone" dataKey="current" name={t("Selected period")} stroke={CHART.series1} strokeWidth={2}
                     dot={false} activeDot={{ r: 4, stroke: CHART.surface, strokeWidth: 2 }} isAnimationActive={false} connectNulls />
                 </ComposedChart>
               </ResponsiveContainer>

@@ -1,6 +1,7 @@
 import { Download, ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { useV2, type CampaignDetail } from "../../api/v2";
+import { useLang } from "../../i18n/core";
 import { Markdown } from "../../components/kb/Markdown";
 import { Card } from "../../components/ui/Card";
 import { ErrorState } from "../../components/ui/ErrorState";
@@ -9,7 +10,7 @@ import { Skeleton } from "../../components/ui/Skeleton";
 
 export function ReportTab({ campaign: c, round }: { campaign: CampaignDetail; round: number }) {
   const [kind, setKind] = useState("executive");
-  const q = `/campaigns/${c.id}/report?kind=${kind}${kind === "round" ? `&round_number=${round}` : ""}`;
+  const q = `/campaigns/${c.id}/report?kind=${kind}${kind === "round" ? `&round_number=${round}` : ""}${useLang() === "zh" ? "&lang=zh" : ""}`;
   const r = useV2<{ markdown: string }>(q);
   const link = "inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50";
   return (
