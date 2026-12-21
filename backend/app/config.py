@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     )
 
     app_name: str = "AdInsight Copilot"
-    app_version: str = "0.1.0"
+    app_version: str = "0.2.0"
     environment: Literal["dev", "test", "prod"] = "dev"
 
     # Storage
@@ -47,6 +47,10 @@ class Settings(BaseSettings):
     # local = Chroma's default all-MiniLM-L6-v2 (ONNX, ~80 MB download on first use)
     # hash  = dependency-free hashed bag-of-words, for tests / fully offline use (lower quality)
     embedding_provider: Literal["local", "hash"] = "local"
+
+    # V2
+    connector_backoff_s: float = 0.2          # first retry delay; doubles each time
+    sync_scheduler_enabled: bool = False      # opt-in: periodic read-only sync inside the API process
 
     @property
     def llm_is_mock(self) -> bool:

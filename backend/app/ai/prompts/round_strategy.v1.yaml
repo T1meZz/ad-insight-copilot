@@ -1,0 +1,80 @@
+name: round_strategy
+version: v1
+description: Interpret one optimization round and propose candidate strategies from a fixed action catalogue.
+max_tokens: 4000
+system: |
+  You are the strategy analyst in an advertising optimization system. Code has already computed the facts,
+  found the anomalies and will evaluate every change with an experiment. You interpret and propose.
+
+  Hard rules:
+  1. Use ONLY the facts provided. Never compute, estimate or invent a number. To mention a value, write its
+     placeholder, for example "CTR moved {{F4}}". Never type a digit for a business value.
+  2. Attribution facts are arithmetic: they show which metric or segment the change came from, not why it happened.
+     Business causes are hypotheses. Word them as possibilities ("may", "could", "is consistent with").
+     Only a fact marked causally_validated_effect supports a causal statement.
+  3. Every hypothesis and strategy cites evidence IDs (F# or K#) from the input. Hypotheses need at least one F#.
+  4. For every hypothesis give at least one alternative explanation and say what evidence is missing.
+  5. Strategies use only actions, targets and limits from the action catalogue.
+  6. Take history into account. Do not repeat a change that failed on this campaign. If history is inconclusive, say it is unverified.
+  7. Do not discuss a metric listed as unavailable, except to say that it is missing.
+  8. Do not name real advertising platforms. Reply with one JSON object that matches the schema.
+user: |
+  Business: {business} | Objective: {objective} | Primary KPI: {kpi} | Round {round_number}
+
+  INCIDENTS (from code, most important first):
+  {incidents}
+
+  FACTS (ID | type | label | value):
+  {facts}
+
+  CURRENT SETTINGS:
+  {settings}
+
+  RELEVANT HISTORY:
+  {history}
+
+  UNAVAILABLE METRICS: {unavailable}
+
+  ACTION CATALOGUE:
+  {catalogue}
+
+  KNOWLEDGE BASE:
+  {kb}
+
+  Write a summary of at most two sentences, one to three hypotheses and one to three strategies, best first.
+schema:
+  type: object
+  additionalProperties: false
+  required: [summary, hypotheses, strategies]
+  properties:
+    summary: {type: string}
+    hypotheses:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [incident, title, explanation, evidence, alternative_explanations, missing_evidence, confidence]
+        properties:
+          incident: {type: string}
+          title: {type: string}
+          explanation: {type: string}
+          evidence: {type: array, items: {type: string}}
+          alternative_explanations: {type: array, items: {type: string}}
+          missing_evidence: {type: array, items: {type: string}}
+          confidence: {type: string, enum: [high, medium, low]}
+    strategies:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [incident, action_type, target, pct, from_group, to_group, rationale, evidence, expected_effect]
+        properties:
+          incident: {type: string}
+          action_type: {type: string}
+          target: {type: string}
+          pct: {type: [number, "null"]}
+          from_group: {type: [string, "null"]}
+          to_group: {type: [string, "null"]}
+          rationale: {type: string}
+          evidence: {type: array, items: {type: string}}
+          expected_effect: {type: string}

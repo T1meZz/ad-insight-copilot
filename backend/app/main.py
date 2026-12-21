@@ -4,10 +4,12 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 import logging
+import threading
 
-from app.api import anomalies, datasets, evaluation, insights, kb, llm, metrics, reports, system
+from app.api import anomalies, datasets, evaluation, insights, kb, llm, metrics, reports, system, v2
 from app.config import get_settings
 from app.db.session import init_db
+from app.dsp import scheduler
 
 
 @asynccontextmanager
@@ -15,7 +17,21 @@ async def lifespan(_: FastAPI):
     init_db()
     _sync_knowledge_base()
     _fail_stale_eval_runs()
+    _start_v2()
+    stop = threading.Event()
+    if get_settings().sync_scheduler_enabled:
+        scheduler.start(stop)
     yield
+    stop.set()
+
+
+def _start_v2() -> None:
+    from app.db.session import SessionLocal
+    from app.rounds import service
+
+    with SessionLocal() as db:
+        service.ensure_presets(db)
+        service.recover(db)
 
 
 def _fail_stale_eval_runs() -> None:
@@ -69,6 +85,8 @@ def create_app() -> FastAPI:
     app.include_router(insights.router, prefix="/api")
     app.include_router(reports.router, prefix="/api")
     app.include_router(evaluation.router, prefix="/api")
+    app.include_router(v2.router, prefix="/api")
+    v2.install_error_handlers(app)
     return app
 
 

@@ -34,7 +34,7 @@ BUSINESS: dict[str, dict[str, Any]] = {
 ACTIONS = ["landing_page_fix", "creative_refresh", "audience_expand", "budget_change", "budget_reallocate", "bid_adjust", "pause_ad_group", "resume_ad_group"]
 
 
-def new_world(business_type: str, seed: int, start: date, issues: list[dict[str, Any]] | None = None, drift: float = 0.0, budget_scale: float = 1.0) -> dict[str, Any]:
+def new_world(business_type: str, seed: int, start: date, issues: list[dict[str, Any]] | None = None, drift: float = 0.0, budget_scale: float = 1.0, fatigue_scale: float = 1.0) -> dict[str, Any]:
     """issues: [{day, field, device, mult}] multiply a true rate from that day on (a hidden incident)."""
     b = BUSINESS[business_type]
     rng = np.random.default_rng([seed, 991])
@@ -45,7 +45,7 @@ def new_world(business_type: str, seed: int, start: date, issues: list[dict[str,
         bud = b["budget"] * share * budget_scale
         groups.append({"name": name, "device": dev, "audience": aud, "budget": bud, "ref_budget": bud, "bid": 1.0, "paused": False, "ctr": ctr * rng.lognormal(0, .05),
                        "conv": cvr * rng.lognormal(0, .05), "cpm": rng.lognormal(0, .05), "aud_size": size, "dilution": 1.0, "creative_age": int(rng.integers(0, 6)),
-                       "creative_q": 1.0, "fatigue": float(rng.uniform(.006, .014)), "cum_users": 0.0, "landing": 1.0, "learning_until": -1})
+                       "creative_q": 1.0, "fatigue": float(rng.uniform(.006, .014)) * fatigue_scale, "cum_users": 0.0, "landing": 1.0, "learning_until": -1})
     return {"business_type": business_type, "seed": seed, "start": start.isoformat(), "day": 0, "drift": drift, "groups": groups,
             "geos": [{"id": f"G{i + 1:02d}", "share": float(s), "conv": float(c)} for i, (s, c) in
                      enumerate(zip(rng.dirichlet([40] * N_GEOS), rng.lognormal(0, .10, N_GEOS)))],
