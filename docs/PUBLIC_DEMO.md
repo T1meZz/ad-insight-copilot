@@ -2,7 +2,14 @@
 
 A version that is safe to put on the internet: simulated data, no language model, no keys, no uploads, and a private temporary copy of the data for every visitor.
 
-**Status:** prepared, not deployed. The application was run and tested in this mode on macOS. The container image has not been built yet, because the author's machine has no Docker. The GitHub workflow "Demo image" builds and checks it.
+**Status:** live at <https://ad-insight-copilot.onrender.com> since 2026-12-21. All checks in `deploy/smoke_test.py` pass there. One full test round took about 9 seconds of waiting in total.
+
+The live service uses Render's Python runtime in Frankfurt, not the Docker image or `render.yaml` described below. The mode is the same. Its commands:
+
+- Build: `pip install -r backend/requirements.txt && npm --prefix frontend ci --include=dev && npm --prefix frontend run build && python backend/scripts/seed_public_demo.py .demo && cp .demo/template.db .demo/base.db`
+- Start: `cd backend && PUBLIC_DEMO=true LLM_PROVIDER=mock LLM_API_KEY= EMBEDDING_PROVIDER=hash DATABASE_URL=sqlite:///../.demo/base.db CHROMA_DIR=../.demo/chroma DEMO_TEMPLATE_DB=../.demo/template.db DEMO_SANDBOX_DIR=/tmp/adinsight-demo FRONTEND_DIST=../frontend/dist DEMO_MAX_VISITORS=15 ANONYMIZED_TELEMETRY=False OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MALLOC_ARENA_MAX=2 python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1 --limit-concurrency 60 --no-server-header`
+
+Auto-deploy is off. Use **Manual Deploy** after a change to `main`.
 
 ## Deploy on Render
 
