@@ -435,3 +435,30 @@ def test_profile_versions(client, ws):
     assert next(x for x in client.get("/api/v2/profiles", headers=h).json() if x["profile_key"] == "ecommerce")["version"] == 2
 
 
+
+
+@pytest.mark.parametrize("key,action", [("app_acquisition", "landing_page_fix"), ("lead_generation", "landing_page_fix"), ("brand_awareness", "creative_refresh")])
+def test_other_business_demos_complete(client, ws, key, action):
+    h = {"X-Workspace": ws}
+    c = client.post(f"/api/v2/demo/{key}", headers=h).json()
+    ts = client.get(f"/api/v2/campaigns/{c['id']}", headers=h).json()["timeline"]
+    assert [t["round_number"] for t in ts] == [0, 1, 2] and ts[1]["strategy"]["action_type"] == action and ts[1]["effect"]["is_final"]
+    truth = client.get(f"/api/v2/simulation/{c['id']}/truth", headers=h).json()["effects"][0]
+    assert (truth["estimate"] < 0) == (truth["true_lift"] < 0) and c["last_outcome"] == ts[1]["outcome"]
+
+
+def test_integration_endpoints(client, ws):
+    h = {"X-Workspace": ws}
+    c = client.post("/api/v2/campaigns", json={"name": "x", "profile_key": "ecommerce", "scenario": "healthy"}, headers=h).json()["id"]
+    assert client.post(f"/api/v2/simulation/{c}/fail", json={"kind": "rate_limit", "times": 2}, headers=h).json()["queued"] == ["rate_limit"] * 2
+    j = client.post(f"/api/v2/campaigns/{c}/sync", json={"mode": "incremental"}, headers=h).json()
+    assert j["status"] == "succeeded" and j["attempts"] == 3
+    s = client.put(f"/api/v2/campaigns/{c}/schedule", json={"interval_minutes": 60}, headers=h).json()
+    assert s["next_sync_at"] and s["scheduler_enabled"] is False
+    client.post(f"/api/v2/simulation/{c}/advance", json={"days": 2}, headers=h)
+    conn = client.get("/api/v2/dsp/connections", headers=h).json()[0]
+    assert "sim_store" not in conn and conn["jobs"][0]["result"]["inserted"] > 0
+    cfg = client.get("/api/v2/governance", headers=h).json()["config"]
+    assert client.put("/api/v2/governance", json={"config": {**cfg, "emergency_stop": True}}, headers=h).json()["version"] == 1
+    assert client.get("/api/v2/audit", headers=h).json()[0]["event"] == "policy.changed"
+    assert client.post("/api/v2/simulation/999999/advance", json={"days": 1}, headers=h).status_code == 404

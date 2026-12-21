@@ -22,7 +22,7 @@ export interface Connection {
 }
 export interface CampaignSummary {
   id: number; name: string; source: "simulation" | "upload"; is_demo: boolean; autonomy: string; business_type: string; profile_key: string; profile_name: string; profile_version: number;
-  primary_kpi: string; kpi: KpiPoint | null; rounds: number; current_round: TimelineRound | null; data_through: string | null; connection: Connection; reference_start: string | null; reference_end: string | null;
+  primary_kpi: string; kpi: KpiPoint | null; rounds: number; current_round: TimelineRound | null; last_outcome: Outcome | null; data_through: string | null; connection: Connection; reference_start: string | null; reference_end: string | null;
 }
 export interface Tested { round_number: number; action_type: string; label: string; target: string; params: Params; lift: N; ci_low: N; ci_high: N; outcome: Outcome; decision: string }
 export interface AdGroup { name: string; device: string; audience: string; daily_budget: number; bid: number; status: string; creative_age_days: number }

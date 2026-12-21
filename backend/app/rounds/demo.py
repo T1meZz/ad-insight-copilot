@@ -15,9 +15,9 @@ OPERATOR = "demo-operator"
 DEMOS: dict[str, dict[str, Any]] = {
     "ecommerce": {"name": "Demo: Home goods store", "issue": ("add_to_cart", "mobile", 0.6), "seed": 7, "fatigue_scale": 0.3,
                   "script": [("landing_page_fix", {}), ("audience_expand", {"target": "Prospecting Mobile", "pct": 0.25}), ("budget_reallocate", {"pct": 0.2}), ("creative_refresh", {"target": "campaign"})]},
-    "app_acquisition": {"name": "Demo: Puzzle game", "issue": ("installs", "mobile", 0.65), "seed": 11, "fatigue_scale": 0.5, "script": [("landing_page_fix", {})]},
-    "lead_generation": {"name": "Demo: Software trials", "issue": ("leads", "desktop", 0.6), "seed": 13, "fatigue_scale": 0.5, "script": [("landing_page_fix", {})]},
-    "brand_awareness": {"name": "Demo: Drink launch", "issue": ("engagements", None, 0.65), "seed": 17, "fatigue_scale": 0.5, "script": [("creative_refresh", {"target": "campaign"})]},
+    "app_acquisition": {"name": "Demo: Puzzle game", "issue": ("installs", "mobile", 0.65), "seed": 11, "fatigue_scale": 0.15, "script": [("landing_page_fix", {})]},
+    "lead_generation": {"name": "Demo: Software trials", "issue": ("leads", "desktop", 0.6), "seed": 13, "fatigue_scale": 0.15, "script": [("landing_page_fix", {})]},
+    "brand_awareness": {"name": "Demo: Drink launch", "issue": None, "seed": 17, "fatigue_scale": 3.0, "script": [("creative_refresh", {"target": "campaign"})]},
 }
 
 
@@ -36,8 +36,8 @@ def _pick(db: Session, c: CampaignV2, r: Any, action: str, args: dict[str, Any])
 
 def create(db: Session, ws: str, key: str, max_rounds: int | None = None) -> CampaignV2:
     d = DEMOS[key]
-    f, dev, mult = d["issue"]
-    c = sv.create_simulated(db, ws, d["name"], key, d["seed"], 28, [{"day": 14, "field": f, "device": dev, "mult": mult}], is_demo=True, actor=OPERATOR, fatigue_scale=d["fatigue_scale"])
+    issues = [dict(zip(("field", "device", "mult"), d["issue"]), day=14)] if d["issue"] else []   # brand: only fast creative fatigue
+    c = sv.create_simulated(db, ws, d["name"], key, d["seed"], 28, issues, is_demo=True, actor=OPERATOR, fatigue_scale=d["fatigue_scale"])
     p = sv.profile_of(db, c.profile_id)
 
     def observe() -> None:

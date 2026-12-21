@@ -60,7 +60,7 @@ def conclusions(db: Session, c: CampaignV2) -> dict[str, Any]:
     elif last.state == "OBSERVING":
         step = "Continue. The test has not reached its planned end."
     elif last.state == "EVALUATING" and last.outcome:
-        step = "Roll back. The change did harm." if last.outcome in bl.FAILURE else "Decide whether to roll out." if last.outcome in bl.SUCCESS else "Roll back or extend. The result is not conclusive."
+        step = "Roll back. The change did harm." if last.outcome in bl.FAILURE else "Decide whether to roll out." if last.outcome in bl.SUCCESS else "Roll back, or keep the change with a written reason. The result is not conclusive."
     elif last.state in ("COMPLETED", "ROLLED_BACK", "INCONCLUSIVE", "REJECTED", "CANCELLED"):
         inc = (last.analysis or {}).get("incidents", [])
         solved = {m["trigger_metric"] for m in works if m["round_id"] == last.id}

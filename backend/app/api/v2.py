@@ -117,7 +117,7 @@ def campaign_dict(db: Session, c: CampaignV2) -> dict[str, Any]:
     k = next((t["kpi"] for t in reversed(ts) if t["kpi"]), None)
     hi = db.scalar(select(func.max(PerfRow.date)).where(PerfRow.campaign_id == c.id))
     return {**row(c, "mapping"), "business_type": p.business_type, "profile_key": p.profile_key, "profile_name": p.name, "profile_version": pr.version, "primary_kpi": p.metric(p.primary_kpi).metric_name, "kpi": k, "rounds": len(ts),
-            "current_round": ts[-1] if ts else None, "data_through": hi, "connection": row(conn, "sim_store")}
+            "current_round": ts[-1] if ts else None, "last_outcome": next((t["outcome"] for t in reversed(ts) if t["outcome"]), None), "data_through": hi, "connection": row(conn, "sim_store")}
 
 
 @router.get("/campaigns")

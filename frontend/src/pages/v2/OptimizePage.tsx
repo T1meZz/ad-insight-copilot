@@ -43,7 +43,7 @@ export default function OptimizePage() {
         {!list.data && !list.error ? <Skeleton className="m-5 h-40" /> : data.length === 0 ? (
           <EmptyState icon={RefreshCcwDot} title="No optimization campaigns yet" description="Load a simulated demo to see complete rounds, or create a campaign and run the loop yourself. Preparing a demo takes a few seconds." action={demoButtons} />
         ) : (
-          <Table label="Campaigns" head={["Campaign", "Business", ["Primary KPI", "r"], ["Against reference", "r"], "Round", "Last result", "Data through"]}>
+          <Table label="Campaigns" head={["Campaign", "Business", ["Primary KPI", "r"], ["Against reference", "r"], "Round", "Last test result", "Data through"]}>
             {data.map((c) => {
               const last = c.current_round;
               return (
@@ -53,7 +53,7 @@ export default function OptimizePage() {
                   <Td right>{c.kpi ? <>{fmtUnit(c.kpi.value, c.kpi.unit)}<div className="text-xs text-slate-500">{c.kpi.name}</div></> : c.primary_kpi}</Td>
                   <Td right className={c.kpi ? toneOf(c.kpi.vs_reference, LOWER.test(c.kpi.name) ? "lower" : "higher") : ""}>{formatChange(c.kpi?.vs_reference)}</Td>
                   <Td>{last ? <><span className="mr-2">{last.round_number}</span><StateBadge state={last.state} /></> : "Not started"}</Td>
-                  <Td>{last?.outcome ? <OutcomeBadge outcome={last.outcome} /> : "None"}</Td>
+                  <Td>{c.last_outcome ? <OutcomeBadge outcome={c.last_outcome} /> : "None"}</Td>
                   <Td>{c.data_through ?? "No data"}</Td>
                 </tr>
               );

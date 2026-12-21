@@ -12,7 +12,7 @@ Branch `feature/adinsight-v2`. Status is updated at the end of each phase and de
 | Anomaly detection | Works on long series, no notion of a round | Kept for V1. V2 compares explicit baseline / observation windows per round |
 | Fact pack, placeholders, validator | Works; ecommerce metric names hard-coded in the direction check | Numeric guard reused as is; V2 adds round-scoped fact IDs and causal-claim checks |
 | LLM gateway (Mock / Anthropic / OpenAI-compatible) | Works; never run against a real model | Reused unchanged |
-| RAG | 18 documents, 4 types | Reused; metadata added for business type and evidence level |
+| RAG | 18 documents, 4 types | Reused; the strategy step filters by document type and leaves out fictional cases |
 | Reports, review log | One dataset, one period | Kept. V2 adds multi-round reports |
 | Rounds, strategies, execution, experiments, learning, DSP | Missing | New |
 
@@ -30,14 +30,30 @@ Branch `feature/adinsight-v2`. Status is updated at the end of each phase and de
 
 | Phase | Scope | Acceptance | Status |
 |---|---|---|---|
-| 1 Foundation | Business profiles, safe formulas, metric graph, mapping, capability assessment | 4 presets + custom; graph differs by data; unsafe formulas rejected | Pending |
-| 2 Rounds | Campaigns, rounds, state machine, immutable snapshots, attribution, causal chain, cross-round view | Illegal transitions refused; history never overwritten | Pending |
-| 3 Evaluation | A/B (delta method, SRM, power, peeking), DID (pre-trend, cluster inference, staggered), decision logic | Known-answer tests; type-I error and coverage checked by simulation | Pending |
-| 4 Mock DSP | Connector interface, simulator, sync, policy engine, execution, audit | Reproducible by seed; blocked actions never reach the connector | Pending |
-| 5 Learning | Evidence-gated memory, Beta-Bernoulli, contextual Thompson sampling, offline evaluation | Inconclusive results never update beliefs; no double counting | Pending |
-| 6 Product | V2 pages, five-round demo, multi-round report | Full loop usable from the browser without keys | Pending |
-| 7 Benchmark, docs | Benchmark framework, real runs, documentation | Only executed results recorded | Pending |
+| 1 Foundation | Business profiles, safe formulas, metric graph, mapping, capability assessment | 4 presets + custom; graph differs by data; unsafe formulas rejected | **Done** |
+| 2 Rounds | Campaigns, rounds, state machine, immutable snapshots, attribution, causal chain, cross-round view | Illegal transitions refused; history never overwritten | **Done** |
+| 3 Evaluation | A/B (delta method, SRM, power, peeking), DID (pre-trend, cluster inference, staggered), decision logic | Known-answer tests; type-I error and coverage checked by simulation | **Done** |
+| 4 Mock DSP | Connector interface, simulator, sync, policy engine, execution, audit | Reproducible by seed; blocked actions never reach the connector | **Done** |
+| 5 Learning | Evidence-gated memory, Beta-Bernoulli, contextual Thompson sampling, offline evaluation | Inconclusive results never update beliefs; no double counting | **Done** |
+| 6 Product | V2 pages, five-round demo, multi-round report | Full loop usable from the browser without keys | **Done** |
+| 7 Benchmark, docs | Benchmark framework, real runs, documentation | Only executed results recorded | **Done** |
 | 8 Real DSP | Adapters for real platforms | Needs account access and authorization | Not started (P2) |
+
+## Differences from the plan
+
+- Phase 3 and most of Phase 4 were built before Phase 2, because rounds depend on them.
+- The bandit is a prototype in a synthetic environment and does not rank campaign strategies.
+- Mapping suggestions use rules. Model-assisted mapping is planned.
+- Knowledge-base documents have no business-type metadata yet. They are filtered by document type.
+- Tests have a fixed length. Early stopping for success is not offered.
+- General agents A and B are not evaluated. The export, import and scorer are ready.
+
+## Next
+
+1. Evaluate the strategy step with a real language model.
+2. Run agents A and B on the exported tasks.
+3. Add harder benchmark cases: two causes at once, gradual change, noisy data written by someone else.
+4. Read-only connector for one real platform, then sign-in and roles.
 
 ## Risks
 

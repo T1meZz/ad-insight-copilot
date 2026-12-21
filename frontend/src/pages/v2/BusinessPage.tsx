@@ -89,7 +89,7 @@ function Import({ profiles }: { profiles: ProfileRow[] }) {
   const M = (k: keyof typeof meta, l: string, ph: string, hint?: string) => <Field label={l} hint={hint}><input className={inputCls} placeholder={ph} value={meta[k]} onChange={(e) => { setMeta({ ...meta, [k]: e.target.value }); setOk(false); }} /></Field>;
   return (
     <div className="space-y-6">
-      <Card><CardHeader title="Choose a file" subtitle="CSV, XLSX or JSON with one row per day and segment. JSON can be a saved API response." />
+      <Card><CardHeader title="Choose a file" subtitle="One campaign per file: rows of several campaigns would be added together. CSV, XLSX or JSON with one row per day and segment." />
         <div className="grid items-end gap-4 px-5 py-4 sm:grid-cols-3">
           <Field label="Business profile"><Select className="w-full" value={key} onChange={(e) => { setKey(e.target.value); if (file) preview(file, e.target.value); }}>{profiles.map((x) => <option key={x.profile_key} value={x.profile_key}>{x.definition.name}</option>)}</Select></Field>
           <Field label="Import into"><Select className="w-full" value={into} onChange={(e) => setInto(e.target.value)}><option value="">A new campaign</option>{camps.data?.filter((c) => c.source === "upload" && c.profile_key === key).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>

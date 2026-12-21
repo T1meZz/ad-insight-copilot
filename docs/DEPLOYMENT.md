@@ -71,6 +71,8 @@ docker compose up --build
 | `EMBEDDING_PROVIDER` | `local` | `local` (MiniLM) or `hash` (offline fallback) |
 | `DATABASE_URL` | `backend/storage/adinsight.db` | SQLAlchemy URL |
 | `CHROMA_DIR` | `backend/storage/chroma` | Vector index folder |
+| `CONNECTOR_BACKOFF_S` | `0.2` | First retry delay for connector calls; doubles each time |
+| `SYNC_SCHEDULER_ENABLED` | `false` | Runs scheduled, read-only data sync inside the API process. Keep one API process if you enable it |
 
 ### Switching to a real model
 
@@ -99,12 +101,19 @@ Restart the backend, then check the connection with `POST /api/llm/test` (or wat
 |---|---|
 | `make test` | Backend pytest with coverage + frontend Vitest |
 | `make build` | Production frontend build (`frontend/dist`) |
-| `make reset` | **Deletes** `backend/storage` (datasets, reviews, reports, evaluation runs, vector index). Source files are untouched; the next start rebuilds an empty app |
+| `make eval-benchmark` | V2 benchmark → `docs/eval/benchmark_v2.json` |
+| `make reset` | **Deletes** `backend/storage` (datasets, campaigns, rounds, strategy memory, reviews, reports, evaluation runs, vector index). Source files are untouched; the next start rebuilds an empty app |
 | `make demo-data` | Regenerates the synthetic CSV and its ground truth (deterministic, seed 20260101) |
 | `make eval-detection` | 20-seed held-out detection evaluation → `docs/eval/anomaly_detection_eval.json` |
 | `make eval-retrieval` | Retrieval evaluation with MiniLM → `docs/eval/retrieval_eval_local.json` |
 
-## 5. Security notes
+## 5. Upgrading from 0.1
+
+Update the code, run `make install`, and start the app. The new tables are created on the first start. V1 tables and data are not changed. To keep a backup, stop the app and copy `backend/storage/` first. No new dependencies or required settings.
+
+In Docker, the Benchmark page shows no stored full run, because `docs/` is not part of the image.
+
+## 6. Security notes
 
 - API keys live only in `.env` (git-ignored) and backend memory. `/api/settings/llm` reports whether a key is set, never the key (tested).
 - The app has no authentication and is meant to run on `localhost`. Don't expose port 8000 or 8080 publicly without adding auth.
