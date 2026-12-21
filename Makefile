@@ -2,7 +2,7 @@
 PY ?= python
 NPM ?= npm
 
-.PHONY: install install-backend install-frontend backend frontend dev test test-backend test-frontend build eval-detection eval-retrieval demo-data reset clean
+.PHONY: install install-backend install-frontend backend frontend dev test test-backend test-frontend build eval-detection eval-retrieval eval-benchmark ui-fixtures demo-data reset clean
 
 install: install-backend install-frontend
 
@@ -39,6 +39,14 @@ eval-detection:
 
 eval-retrieval:
 	cd backend && $(PY) -m scripts.evaluate_retrieval --embedding local --json ../docs/eval/retrieval_eval_local.json
+
+# V2 benchmark on synthetic data, about one minute (writes docs/eval/benchmark_v2.json)
+eval-benchmark:
+	cd backend && $(PY) scripts/run_benchmark.py --workers 6 --seeds 8
+
+# Refresh the API responses used by the V2 frontend tests
+ui-fixtures:
+	cd backend && $(PY) scripts/export_ui_fixtures.py
 
 # Regenerate the synthetic demo CSV (deterministic)
 demo-data:

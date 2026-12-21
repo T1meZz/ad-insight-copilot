@@ -9,6 +9,7 @@ os.environ["CHROMA_DIR"] = str(_TMP / "chroma")
 os.environ["ENVIRONMENT"] = "test"
 os.environ["LLM_PROVIDER"] = "mock"
 os.environ["EMBEDDING_PROVIDER"] = "hash"  # fast, no model download; retrieval quality is measured separately
+os.environ["CONNECTOR_BACKOFF_S"] = "0"
 os.environ.pop("LLM_API_KEY", None)
 
 import pytest  # noqa: E402

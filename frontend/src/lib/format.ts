@@ -1,3 +1,4 @@
+import { locale } from "../i18n/core";
 import type { MetricKey } from "../api/types";
 import { METRIC_META } from "./metrics";
 
@@ -38,10 +39,10 @@ export function changeTone(key: MetricKey, v: number | null | undefined): "good"
   return up === better ? "good" : "bad";
 }
 
-const dateFmt = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-const dateFmtY = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+const formats = (l: string) => [new Intl.DateTimeFormat(l, { month: "short", day: "numeric", timeZone: "UTC" }), new Intl.DateTimeFormat(l, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })];
+const DATES: Record<string, Intl.DateTimeFormat[]> = { "en-US": formats("en-US"), "zh-CN": formats("zh-CN") };
 
-export const fmtDate = (iso: string, withYear = false) => (withYear ? dateFmtY : dateFmt).format(new Date(`${iso}T00:00:00Z`));
+export const fmtDate = (iso: string, withYear = false) => DATES[locale()][withYear ? 1 : 0].format(new Date(`${iso}T00:00:00Z`));
 export const fmtRange = (r: { start: string; end: string }) => `${fmtDate(r.start)} – ${fmtDate(r.end, true)}`;
 
 export function addDays(iso: string, days: number): string {

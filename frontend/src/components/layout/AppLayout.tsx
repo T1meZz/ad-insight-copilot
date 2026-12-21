@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { ErrorBoundary } from "../ui/ErrorBoundary";
+import { Skeleton } from "../ui/Skeleton";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
 
@@ -11,7 +13,7 @@ export function AppLayout() {
       <div className="pl-60">
         <Topbar />
         <main className="mx-auto max-w-7xl px-8 py-8">
-          <ErrorBoundary resetKey={pathname}><Outlet /></ErrorBoundary>
+          <ErrorBoundary resetKey={pathname}><Suspense fallback={<Skeleton className="h-64" />}><Outlet /></Suspense></ErrorBoundary>
         </main>
       </div>
     </div>

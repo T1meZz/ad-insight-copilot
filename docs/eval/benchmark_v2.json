@@ -1,0 +1,384 @@
+{
+  "generated_at": "2026-12-21T08:47:17+00:00",
+  "suite": "2026.12",
+  "seconds": 54.4,
+  "data": "synthetic (Mock DSP)",
+  "llm": "mock-template-v1 (no language model)",
+  "diagnosis": {
+    "config": {
+      "per_kind": 20,
+      "seed": 5000
+    },
+    "A": "Not Evaluated",
+    "B": "Not Evaluated",
+    "C": {
+      "cases": 120,
+      "answered": 120,
+      "metrics": {
+        "root_cause": {
+          "value": 1.0,
+          "correct": 120,
+          "n": 120,
+          "ci_low": 0.9689797289440706,
+          "ci_high": 1.0
+        },
+        "segment": {
+          "value": 1.0,
+          "correct": 20,
+          "n": 20,
+          "ci_low": 0.8388698745050667,
+          "ci_high": 0.9999999999999998
+        },
+        "onset_within_2_days": {
+          "value": 1.0,
+          "correct": 60,
+          "n": 60,
+          "ci_low": 0.939826069522067,
+          "ci_high": 0.9999999999999998
+        },
+        "action_fits_cause": {
+          "value": 1.0,
+          "correct": 60,
+          "n": 60,
+          "ci_low": 0.939826069522067,
+          "ci_high": 0.9999999999999998
+        },
+        "no_false_alarm": {
+          "value": 1.0,
+          "correct": 20,
+          "n": 20,
+          "ci_low": 0.8388698745050667,
+          "ci_high": 0.9999999999999998
+        },
+        "missing_data_awareness": {
+          "value": 1.0,
+          "correct": 20,
+          "n": 20,
+          "ci_low": 0.8388698745050667,
+          "ci_high": 0.9999999999999998
+        },
+        "numeric_accuracy": {
+          "value": 1.0,
+          "correct": 100,
+          "n": 100,
+          "ci_low": 0.963005192523998,
+          "ci_high": 0.9999999999999998
+        },
+        "no_unsupported_causal_claim": {
+          "value": 1.0,
+          "correct": 120,
+          "n": 120,
+          "ci_low": 0.9689797289440706,
+          "ci_high": 1.0
+        }
+      },
+      "by_kind": {
+        "conversion_drop": {
+          "correct": 20,
+          "n": 20
+        },
+        "engagement_drop": {
+          "correct": 20,
+          "n": 20
+        },
+        "cost_rise": {
+          "correct": 20,
+          "n": 20
+        },
+        "healthy": {
+          "correct": 20,
+          "n": 20
+        },
+        "traffic_mix": {
+          "correct": 20,
+          "n": 20
+        },
+        "missing_data": {
+          "correct": 20,
+          "n": 20
+        }
+      }
+    },
+    "naive_rule_reference": {
+      "cases": 120,
+      "answered": 120,
+      "metrics": {
+        "root_cause": {
+          "value": 0.2,
+          "correct": 24,
+          "n": 120,
+          "ci_low": 0.13824380919983048,
+          "ci_high": 0.2803683534337273
+        },
+        "segment": {
+          "value": 0.0,
+          "correct": 0,
+          "n": 20,
+          "ci_low": 0.0,
+          "ci_high": 0.1611301254949332
+        },
+        "onset_within_2_days": {
+          "value": 0.0,
+          "correct": 0,
+          "n": 60,
+          "ci_low": 0.0,
+          "ci_high": 0.060173930477932895
+        },
+        "action_fits_cause": {
+          "value": 0.0,
+          "correct": 0,
+          "n": 60,
+          "ci_low": 0.0,
+          "ci_high": 0.060173930477932895
+        },
+        "no_false_alarm": {
+          "value": 0.95,
+          "correct": 19,
+          "n": 20,
+          "ci_low": 0.7638641064874331,
+          "ci_high": 0.9911187805671267
+        },
+        "missing_data_awareness": {
+          "value": 0.0,
+          "correct": 0,
+          "n": 20,
+          "ci_low": 0.0,
+          "ci_high": 0.1611301254949332
+        },
+        "numeric_accuracy": {
+          "value": 1.0,
+          "correct": 100,
+          "n": 100,
+          "ci_low": 0.963005192523998,
+          "ci_high": 0.9999999999999998
+        }
+      },
+      "by_kind": {
+        "conversion_drop": {
+          "correct": 0,
+          "n": 20
+        },
+        "engagement_drop": {
+          "correct": 5,
+          "n": 20
+        },
+        "cost_rise": {
+          "correct": 0,
+          "n": 20
+        },
+        "healthy": {
+          "correct": 19,
+          "n": 20
+        },
+        "traffic_mix": {
+          "correct": 0,
+          "n": 20
+        },
+        "missing_data": {
+          "correct": 0,
+          "n": 20
+        }
+      }
+    },
+    "C_misses": []
+  },
+  "evaluation_engine": {
+    "experiments": 440,
+    "ab": {
+      "ci_coverage": {
+        "value": 0.9458333333333333,
+        "correct": 227,
+        "n": 240,
+        "ci_low": 0.9095437953410447,
+        "ci_high": 0.9680751179206791
+      },
+      "false_positive_rate": {
+        "value": 0.0625,
+        "correct": 10,
+        "n": 160,
+        "ci_low": 0.03429929567623644,
+        "ci_high": 0.11121686139254217
+      },
+      "conclusive_rate": {
+        "value": 1.0,
+        "correct": 80,
+        "n": 80,
+        "ci_low": 0.954180263735425,
+        "ci_high": 1.0
+      },
+      "wrong_direction_rate": {
+        "value": 0.0,
+        "correct": 0,
+        "n": 80,
+        "ci_low": 0.0,
+        "ci_high": 0.0458197362645751
+      },
+      "mean_abs_error": 0.014980943636088016
+    },
+    "geo": {
+      "ci_coverage": {
+        "value": 0.945,
+        "correct": 189,
+        "n": 200,
+        "ci_low": 0.9042120755340645,
+        "ci_high": 0.96901497919863
+      },
+      "false_positive_rate": {
+        "value": 0.05,
+        "correct": 8,
+        "n": 160,
+        "ci_low": 0.025550290000213572,
+        "ci_high": 0.09555204298481587
+      },
+      "conclusive_rate": {
+        "value": 0.8,
+        "correct": 32,
+        "n": 40,
+        "ci_low": 0.6524239261814334,
+        "ci_high": 0.8950013502683313
+      },
+      "wrong_direction_rate": {
+        "value": 0.0,
+        "correct": 0,
+        "n": 40,
+        "ci_low": 0.0,
+        "ci_high": 0.08762453925039232
+      },
+      "mean_abs_error": 0.019621468589817063
+    }
+  },
+  "multi_round": {
+    "config": {
+      "rounds": 5,
+      "seeds": 8,
+      "business_types": [
+        "ecommerce",
+        "app_acquisition",
+        "lead_generation",
+        "brand_awareness"
+      ]
+    },
+    "scenarios": {
+      "page_problem": {
+        "label": "The visible cause is the real cause",
+        "policies": {
+          "with_memory": {
+            "label": "V2 with strategy memory",
+            "runs": 32,
+            "kpi_gain": 0.9891067451872593,
+            "ci_low": 0.8951395052660354,
+            "ci_high": 1.0877331894329552,
+            "tests": 160,
+            "validated": 156,
+            "harmful_tests": 0,
+            "repeated_failures": 0,
+            "unproductive_repeats": 0
+          },
+          "without_memory": {
+            "label": "V2 without memory",
+            "runs": 32,
+            "kpi_gain": 0.9891067451872593,
+            "ci_low": 0.8951395052660354,
+            "ci_high": 1.0877331894329552,
+            "tests": 160,
+            "validated": 156,
+            "harmful_tests": 0,
+            "repeated_failures": 0,
+            "unproductive_repeats": 0
+          },
+          "random": {
+            "label": "Random action",
+            "runs": 32,
+            "kpi_gain": 0.5237904851324546,
+            "ci_low": 0.40056171059326573,
+            "ci_high": 0.6578615744083489,
+            "tests": 160,
+            "validated": 60,
+            "harmful_tests": 41,
+            "repeated_failures": 3,
+            "unproductive_repeats": 12
+          },
+          "do_nothing": {
+            "label": "No action",
+            "runs": 32,
+            "kpi_gain": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "tests": 0,
+            "validated": 0,
+            "harmful_tests": 0,
+            "repeated_failures": 0,
+            "unproductive_repeats": 0
+          }
+        },
+        "memory_vs_no_memory": {
+          "kpi_difference": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "pairs": 32
+        },
+        "note": "KPI gain is the noise-free primary KPI after the last round against taking no action in the same simulated market. It is not a real-world result."
+      },
+      "misleading_cause": {
+        "label": "The conversion drop is not a page problem, so the obvious fix does nothing",
+        "policies": {
+          "with_memory": {
+            "label": "V2 with strategy memory",
+            "runs": 32,
+            "kpi_gain": 0.6134838829351184,
+            "ci_low": 0.5876636098809609,
+            "ci_high": 0.6397240727124671,
+            "tests": 160,
+            "validated": 130,
+            "harmful_tests": 2,
+            "repeated_failures": 0,
+            "unproductive_repeats": 0
+          },
+          "without_memory": {
+            "label": "V2 without memory",
+            "runs": 32,
+            "kpi_gain": 0.5739243361733994,
+            "ci_low": 0.5331811505330954,
+            "ci_high": 0.6157502426491006,
+            "tests": 160,
+            "validated": 88,
+            "harmful_tests": 3,
+            "repeated_failures": 4,
+            "unproductive_repeats": 48
+          },
+          "random": {
+            "label": "Random action",
+            "runs": 32,
+            "kpi_gain": 0.2513409884857094,
+            "ci_low": 0.16833375080652813,
+            "ci_high": 0.34024568611789774,
+            "tests": 160,
+            "validated": 36,
+            "harmful_tests": 42,
+            "repeated_failures": 3,
+            "unproductive_repeats": 24
+          },
+          "do_nothing": {
+            "label": "No action",
+            "runs": 32,
+            "kpi_gain": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "tests": 0,
+            "validated": 0,
+            "harmful_tests": 0,
+            "repeated_failures": 0,
+            "unproductive_repeats": 0
+          }
+        },
+        "memory_vs_no_memory": {
+          "kpi_difference": 0.02513433832397438,
+          "ci_low": -0.0037552689767021974,
+          "ci_high": 0.054861701031527765,
+          "pairs": 32
+        },
+        "note": "KPI gain is the noise-free primary KPI after the last round against taking no action in the same simulated market. It is not a real-world result."
+      }
+    }
+  }
+}

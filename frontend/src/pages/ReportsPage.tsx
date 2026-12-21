@@ -85,18 +85,18 @@ function ReportForm({ onCreated }: { onCreated: (id: number) => void }) {
   const brands = useMemo(() => [...new Set(campaigns.map((c) => brandOf(c.name)))], [campaigns]);
   const [chosen, setChosen] = useState<string[]>([]);
   const [client, setClient] = useState("");
-  const [clientTouched, setClientTouched] = useState(false);
+  const clientTouched = useRef(false);   // a ref: an effect queued before the first keystroke must not clear the input
   const [start, setStart] = useState(range!.start);
   const [end, setEnd] = useState(range!.end);
   const [tone, setTone] = useState<"executive" | "detailed">("executive");
 
   useEffect(() => { setStart(range!.start); setEnd(range!.end); }, [range!.start, range!.end]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!clientTouched) {
+    if (!clientTouched.current) {
       const b = [...new Set(campaigns.filter((c) => chosen.includes(c.id)).map((c) => brandOf(c.name)))];
       setClient(b.length === 1 ? b[0] : "");
     }
-  }, [chosen, campaigns, clientTouched]);
+  }, [chosen, campaigns]);
 
   const toggleBrand = (b: string) => {
     const ids = campaigns.filter((c) => brandOf(c.name) === b).map((c) => c.id);
@@ -136,7 +136,7 @@ function ReportForm({ onCreated }: { onCreated: (id: number) => void }) {
         </div>
         <label className="block text-sm">
           <span className="mb-1 block text-xs font-medium text-slate-600">Client name</span>
-          <input value={client} onChange={(e) => { setClient(e.target.value); setClientTouched(true); }} aria-label="Client name" placeholder="e.g. Lumelle Skincare"
+          <input value={client} onChange={(e) => { clientTouched.current = true; setClient(e.target.value); }} aria-label="Client name" placeholder="e.g. Lumelle Skincare"
             className="w-full rounded-lg border-0 px-3 py-1.5 text-sm shadow-sm ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-brand-500" />
         </label>
         <div className="grid grid-cols-2 gap-2">
@@ -176,9 +176,9 @@ function SectionView({ s, report, factMap }: { s: ReportSection; report: ReportB
           ? <Badge tone="neutral">Computed from data</Badge>
           : <Badge tone={report.meta?.is_mock ? "warning" : "brand"}>{report.meta?.is_mock ? "Mock LLM draft" : "AI draft"}</Badge>}
       </div>
-      {s.kind === "data" ? <Markdown>{s.markdown ?? ""}</Markdown> : s.item ? (
+      {s.kind === "data" ? <Markdown original>{s.markdown ?? ""}</Markdown> : s.item ? (
         <>
-          <Markdown>{s.item.text || "_Empty._"}</Markdown>
+          <Markdown original>{s.item.text || "_Empty._"}</Markdown>
           <EvidenceRow ids={s.item.evidence.filter((e) => e.startsWith("F"))} facts={factMap} kb={new Map()} />
           {s.item.evidence.some((e) => /^[AR]\d+$/.test(e)) && (
             <p className="mt-1 text-[11px] text-slate-400">Also cites: {[...new Set(s.item.evidence.filter((e) => /^[AR]\d+$/.test(e)))].join(", ")} (A = anomaly, R = approved recommendation)</p>

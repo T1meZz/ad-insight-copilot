@@ -1,0 +1,19 @@
+{
+  "Start next round": "开始下一轮",
+  "Round 2: Broaden the audience, Prospecting Mobile (-10.6%)": "第 2 轮：扩展受众，Prospecting Mobile（-10.6%）",
+  "ROAS was 4.59x in round 5, -27.9% against the reference window. 2 strategies were validated, 1 failed and 1 stayed unverified.": "第 5 轮的 ROAS 为 4.59x，较参考期 -27.9%。2 项策略验证有效，1 项失败，1 项未证实。",
+  "Blocked by policy: Emergency stop, Daily budget": "被策略规则阻止：紧急停止，每日预算",
+  "1 incident found.": "发现 1 个异常事件。",
+  "3 incidents found.": "发现 3 个异常事件。",
+  "Start the next round. Still open: CTR.": "开始下一轮。仍未解决：CTR。",
+  "My own campaign": "My own campaign",
+  "CPA": "CPA",
+  "· est. excess spend $36.2K": "· 预估超额花费 $36.2K",
+  "— Ad rotation": "— 广告轮播",
+  "The unknown sentence stays. Statistically clear improvement in the primary KPI.": "The unknown sentence stays. 主要 KPI 有统计上明确的改善。",
+  "Shift part of the budget to placements whose prices rose less": "将部分预算转到涨价较少的版位",
+  "Add-to-cart rate -23.8%": "加购率 -23.8%",
+  "F12: Add-to-cart rate change vs reference = -23.8%; F34: Share of the ROAS change that comes from Add-to-cart rate = 85%": "F12：加购率 较参考期的变化 = -23.8%；F34：ROAS 变化中来自加购率的比例 = 85%",
+  "Repair the landing or conversion page on mobile, method: A/B test.": "修复落地页或转化页，对象：移动端，方法：A/B 测试。",
+  "CTR moved -40.4% against the reference window.": "CTR 较参考期变化 -40.4%。"
+}

@@ -33,7 +33,7 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False
 
 
 def init_db(bind: Engine | None = None) -> None:
-    from app.db import models  # noqa: F401  (register tables)
+    from app.db import models, models_v2  # noqa: F401  (register tables)
 
     eng = bind or engine
     Base.metadata.create_all(bind=eng)

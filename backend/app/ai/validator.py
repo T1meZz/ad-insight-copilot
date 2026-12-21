@@ -137,11 +137,16 @@ _METRIC_RX = re.compile(r"\b(" + "|".join(f"(?P<{k}>{v})" for k, v in _METRIC_NA
 _VERB_RX = re.compile(rf"\b(?:(?P<up>{_UP})|(?P<down>{_DOWN}))\b", re.I)
 
 
-def direction_contradictions(text: str, pack: FactPack) -> list[str]:
+def metric_regex(names: dict[str, str]) -> re.Pattern[str]:
+    """names: metric id -> regex for how it is written in text."""
+    return re.compile(r"\b(" + "|".join(f"(?P<{k}>{v})" for k, v in names.items()) + r")\b", re.I)
+
+
+def direction_contradictions(text: str, pack: FactPack, metric_rx: re.Pattern[str] = _METRIC_RX) -> list[str]:
     """Within each clause, a direction verb belongs to the nearest metric named before it."""
     out = []
     for clause in _CLAUSE.split(PLACEHOLDER.sub(" ", text)):
-        metrics = [(m.start(), next(k for k in _METRIC_NAMES if m.group(k))) for m in _METRIC_RX.finditer(clause)]
+        metrics = [(m.start(), next(k for k, v in m.groupdict().items() if v)) for m in metric_rx.finditer(clause)]
         if not metrics:
             continue
         for v in _VERB_RX.finditer(clause):

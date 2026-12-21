@@ -4,7 +4,63 @@ This report records only commands that were actually run and their real output. 
 
 **Environment:** macOS (Darwin 25.6), Python 3.12.16, Node 20.20.2 (conda env `adinsight`), Chrome headless for screenshots. No Docker, no LLM API key.
 
-## Final status (Phase 8, 2026-12-18)
+## 0.3.0 status (2026-12-21)
+
+```
+Backend   330 passed        (3 new)
+Frontend  137 passed        (36 new)
+Build     passes
+```
+
+- Eleven V2 page states are rendered in Chinese and searched for English sentences that were left over.
+- Chinese and English reports contain exactly the same numbers.
+- Both translators use the same dictionary and give the same results for a shared list of examples.
+- Values submitted from translated lists stay unchanged.
+- In a browser with real V1 data, all pages were scanned for missing translations and the gaps were filled.
+
+**Found by the browser check:** the development server loaded a second copy of the translation code, so switching changed dates but not text. Unit tests had passed. The configuration is fixed and has its own test.
+
+## V2 status (2026-12-21)
+
+```
+Backend   327 passed, coverage 95%     (194 from V1, 133 new)
+Frontend  101 passed in 9 files        (74 from V1, 5 new route checks, 22 for V2)
+Build     tsc and vite build pass
+```
+
+The backend suite was run in four parallel processes and the coverage data combined. `make test` runs the same tests in one process.
+
+| Area | What is checked |
+|---|---|
+| Statistics | Published sample size, delta method agreement, false-positive rate and interval coverage by simulation, known effects for DID and staggered starts, all decision rules |
+| Attribution | Contributions add up exactly, no dependence on order, traffic mix is not called a performance drop, inconsistent definitions are caught |
+| Failures | Rate limit, timeout, timeout after the change was applied, outage, failed rollback, failed sync, restart during three different steps |
+| Governance | 16 rule violations, a limit that changes after approval, automatic approval only at L3 in the simulation |
+| Agent boundary | Hidden simulator values absent from the model request, seven kinds of invalid output regenerated once and then blocked |
+| Learning | Only validated results count, one result counts once |
+| Interface | Tests use responses exported from the real API (`make ui-fixtures`) |
+
+**Browser check** on a copy of a real V1 database: upgrade kept all 13 V1 tables and row counts, V1 pages showed the earlier data, all V2 pages loaded, and a campaign was run by hand from creation to a kept change. The only console error was the expected refusal to start the next round too early.
+
+**Found and fixed during testing**
+
+| Problem | Effect |
+|---|---|
+| "Clicks (all)" was shortened to "clicks" | All clicks could be imported as link clicks |
+| Newest days were compared before their conversions had arrived | A false 4% drop in the payment rate |
+| Windows of different length were compared by total | GMV looked 43% lower instead of 27% |
+| A failure in round 0 was read as "no failure" | The failed strategy could be proposed again |
+| Cost metric blamed when its driver was just below the threshold | Wrong root cause in 2 of 48 development cases |
+| Unproven strategies kept their rank | The same test was repeated every round |
+| Bandit prior did not match the noise level | Too much exploration, higher regret |
+
+**Correction:** a V1 test, "generation errors are shown", failed occasionally. An earlier version of this report blamed machine load. The real cause was a race in the report form: a client name typed just as the campaign list finished loading could be cleared. It is fixed in 0.3.0.
+
+**Not tested:** a real language model in the strategy step, any real advertising platform, Docker, a clean machine, several users at once.
+
+---
+
+## V1 final status (Phase 8, 2026-12-18)
 
 ```
 Backend   cd backend && python -m pytest --cov=app   194 passed, coverage 96%
