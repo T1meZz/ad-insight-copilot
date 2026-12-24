@@ -4,6 +4,7 @@
 
 ### Added
 - Public demo mode with a private, temporary database for every visitor, a single-container image, a Render Blueprint, a smoke test and a workflow that checks the image. Off by default.
+- Phone and tablet layout: the side menu becomes a drawer below 1024 px, and wide tables scroll inside their card.
 
 ## 0.3.0 (2026-12-21)
 

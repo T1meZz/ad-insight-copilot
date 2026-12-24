@@ -4,5 +4,7 @@
 
 @layer base {
   html { font-feature-settings: "cv11", "ss01"; }
+  /* wide tables scroll inside their card instead of stretching the page */
+  :where(.grid) > * { min-width: 0; }
   .tabular { font-variant-numeric: tabular-nums; }
 }

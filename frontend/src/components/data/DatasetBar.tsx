@@ -20,7 +20,7 @@ export function DatasetBar() {
 
   return (
     <div className="mb-5 flex flex-wrap items-center gap-3">
-      <div className="flex items-center gap-2">
+      <div className="flex max-w-full flex-wrap items-center gap-2">
         <Database className="h-4 w-4 text-slate-400" />
         <Select aria-label="Dataset" value={dataset.id} onChange={(e) => setDatasetId(Number(e.target.value))} className="max-w-xs">
           {datasets.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}

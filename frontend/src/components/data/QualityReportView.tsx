@@ -22,7 +22,7 @@ function IssueList({ items, tone }: { items: Issue[]; tone: "error" | "warning" 
 export function QualityReportView({ report }: { report: QualityReport }) {
   return (
     <div className="space-y-4">
-      <dl className="grid grid-cols-4 gap-3">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           ["Rows in file", report.rows_total],
           ["Loaded", report.rows_loaded],

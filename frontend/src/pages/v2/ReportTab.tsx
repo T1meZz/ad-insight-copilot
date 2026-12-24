@@ -20,7 +20,7 @@ export function ReportTab({ campaign: c, round }: { campaign: CampaignDetail; ro
         <a className={`${link} ml-auto`} href={`/api/v2${q}&format=md`}><Download className="h-4 w-4" />Markdown</a>
         <a className={link} href={`/api/v2${q}&format=html`} target="_blank" rel="noreferrer"><ExternalLink className="h-4 w-4" />Open to print or save as PDF</a>
       </div>
-      <Card className="overflow-x-auto px-8 py-6">{r.error ? <ErrorState message={r.error.message} /> : r.data ? <Markdown>{r.data.markdown}</Markdown> : <Skeleton className="h-64" />}</Card>
+      <Card className="overflow-x-auto px-4 py-5 sm:px-8 sm:py-6">{r.error ? <ErrorState message={r.error.message} /> : r.data ? <Markdown>{r.data.markdown}</Markdown> : <Skeleton className="h-64" />}</Card>
     </div>
   );
 }

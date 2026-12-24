@@ -63,7 +63,7 @@ function find(s: string, depth: number): string | null {
       out.push(done ?? one);
       i = j;
     }
-    return any ? join(out) : null;
+    if (any) return join(out);      // otherwise the full stop may belong to an abbreviation such as "est."
   }
   if (s.endsWith(".") && s.length > 1) { const t1 = find(s.slice(0, -1), depth + 1); if (t1) return `${t1}。`; }
   const tail = /^(.+) ([-+]?\$?\d[\d.,]*[%x]?)$/.exec(s);          // "Add-to-cart rate -23.8%"
