@@ -1835,5 +1835,7 @@
 "Too many requests.": "请求过于频繁。",
 "Wait a minute and try again.": "请等一分钟后重试。",
 "Your demo copy is full.": "你的演示空间已满。",
-"Reset it to continue.": "重置后可继续。"
+"Reset it to continue.": "重置后可继续。",
+"Open menu": "打开菜单",
+"Close menu": "关闭菜单"
 }

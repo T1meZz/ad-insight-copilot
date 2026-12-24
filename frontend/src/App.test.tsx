@@ -53,4 +53,24 @@ describe("App shell", () => {
     await screen.findByText("Mock LLM");
     expect(screen.queryByRole("note")).not.toBeInTheDocument();
   });
+
+  it("opens the side menu as a drawer and closes it by key, backdrop and navigation", async () => {
+    mockApi({ ...SYSTEM_ROUTES, "GET /datasets": () => [] });
+    renderApp("/");
+    const menu = document.getElementById("side-menu")!;
+    const open = () => fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    expect(menu).toHaveClass("invisible", "lg:visible");
+    open();
+    expect(menu).not.toHaveClass("invisible");
+    expect(screen.getByRole("button", { name: "Close menu" })).toHaveFocus();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(menu).toHaveClass("invisible");
+    open();
+    fireEvent.click(screen.getByTestId("menu-backdrop"));
+    expect(menu).toHaveClass("invisible");
+    open();
+    fireEvent.click(screen.getByText("Knowledge Base"));
+    expect(menu).toHaveClass("invisible");
+    expect(await screen.findByRole("heading", { level: 1, name: "Knowledge Base" })).toBeInTheDocument();
+  });
 });

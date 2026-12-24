@@ -52,7 +52,7 @@ export default function WorkspacePage() {
           {TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => go({ tab: k })} className={cn("-mb-px border-b-2 px-3 py-2 text-sm font-medium", tab === k ? "border-brand-600 text-brand-700" : "border-transparent text-slate-500 hover:text-slate-800")}>{l}</button>)}
         </div>
         {rounds.length > 0 && tab !== "timeline" && (
-          <label className="mb-1.5 flex items-center gap-2 text-xs text-slate-500">Round
+          <label className="mb-1.5 flex min-w-0 max-w-full items-center gap-2 text-xs text-slate-500">Round
             <Select value={row!.round_number} onChange={(e) => go({ round: Number(e.target.value) })}>{rounds.map((x) => <option key={x.id} value={x.round_number}>{x.round_number}{x.strategy ? `: ${x.strategy.label}` : x.kind === "baseline" ? ": observation only" : ""}</option>)}</Select>
           </label>
         )}

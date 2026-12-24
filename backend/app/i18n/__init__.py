@@ -52,7 +52,8 @@ def _find(s: str, depth: int) -> str | None:
             found = found or done is not None
             out.append(done if done is not None else one)
             i = j
-        return _join(out) if found else None
+        if found:                      # otherwise the full stop may belong to an abbreviation such as "est."
+            return _join(out)
     if s.endswith(".") and len(s) > 1:
         t1 = _find(s[:-1], depth + 1)
         if t1:

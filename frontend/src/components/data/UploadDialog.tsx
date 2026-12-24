@@ -117,7 +117,7 @@ export function UploadDialog({ open, onClose, onUploaded }: {
                   <h3 className="text-sm font-semibold text-slate-900">Column mapping</h3>
                   <span className="text-xs text-slate-500">{preview.data.row_count.toLocaleString()} rows detected · columns were matched automatically, adjust if needed</span>
                 </div>
-                <div className="grid grid-cols-2 gap-x-6 gap-y-2">
+                <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
                   {FIELDS.map((f) => (
                     <label key={f.key} className="flex items-center justify-between gap-3 text-sm">
                       <span className="text-slate-700">

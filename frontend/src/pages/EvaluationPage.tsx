@@ -143,7 +143,7 @@ export default function EvaluationPage() {
       <PageHeader title="AI Evaluation"
         description="Measure numeric accuracy, factual consistency, recommendation validity, latency, anomaly detection and retrieval on the real pipelines. Only results from actual runs are shown."
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex max-w-full flex-wrap items-center gap-2">
             {datasets.length > 0 && (
               <Select aria-label="Evaluation dataset" value={dsId ?? ""} onChange={(e) => setDsId(Number(e.target.value))} className="max-w-[16rem]">
                 {datasets.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
