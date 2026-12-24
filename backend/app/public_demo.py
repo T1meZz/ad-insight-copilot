@@ -1,10 +1,12 @@
 """Public demo: one private, temporary database per visitor. Off unless PUBLIC_DEMO=true.
 
 There is no sign-in, so nothing a visitor writes may be seen by another. Each visitor gets a copy of a seeded
-SQLite file, chosen by a random cookie, deleted when idle. Uploads and long jobs are refused.
+SQLite file, chosen by a random cookie, deleted when idle. Uploads stay in that copy, are small, and are
+handled one at a time. Long jobs are refused.
 """
 from __future__ import annotations
 
+import asyncio
 import re
 import secrets
 import shutil
@@ -27,14 +29,19 @@ from app.db.session import _make_engine, session_scope
 COOKIE = "adinsight_demo"
 _ID = re.compile(r"[0-9a-f]{32}")
 MAX_BODY = 256 * 1024
+DRAIN = 30 * 1024 * 1024
 MAX_DB = 40 * 1024 * 1024
 MAX_PER_MINUTE = 240
 WORKERS = 3
 WRITES = {"POST", "PUT", "PATCH", "DELETE"}
 BLOCKED = [(re.compile(p), why) for p, why in [
-    (r"^/api/datasets/(preview|upload)/?$", "Uploads are"), (r"^/api/v2/mapping/", "Uploads are"), (r"^/api/kb/documents", "Changing the knowledge base is"),
+    (r"^/api/kb/documents", "Changing the knowledge base is"),
     (r"^/api/eval/runs", "Running evaluations is"), (r"^/api/v2/benchmark/run/?$", "Running the benchmark is"),
     (r"^/api/llm/", "Testing the model connection is"), (r"^/api/v2/campaigns/\d+/schedule/?$", "Scheduled sync is")]]
+
+
+UPLOAD = re.compile(r"^/api/(datasets/(preview|upload)|v2/mapping/(preview|import))/?$")
+MAX_UPLOADS_PER_HOUR = 40
 
 
 class Busy(Exception):
@@ -45,6 +52,7 @@ class _Box:
     def __init__(self, path: Path):
         self.path, self.active, self.used = path, 0, time.monotonic()
         self.hits: deque[float] = deque()
+        self.uploads: deque[float] = deque()
         self.engine = _make_engine(f"sqlite:///{path}")
         self.make = sessionmaker(bind=self.engine, autoflush=False, expire_on_commit=False)
 
@@ -63,11 +71,20 @@ class Sandboxes:
         for f in self.dir.glob(f"{sid}.db*"):
             f.unlink(missing_ok=True)
 
+    def sweep(self) -> None:
+        """Delete idle copies. Also called by health checks, so files go even when nobody visits."""
+        with self.lock:
+            self._sweep()
+
+    def _sweep(self) -> None:
+        now = time.monotonic()
+        for k in [k for k, b in self.boxes.items() if not b.active and now - b.used > self.idle]:
+            self._drop(k)
+
     def enter(self, sid: str) -> _Box:
         with self.lock:
             now = time.monotonic()
-            for k in [k for k, b in self.boxes.items() if not b.active and now - b.used > self.idle]:
-                self._drop(k)
+            self._sweep()
             if sid not in self.boxes:
                 if len(self.boxes) >= self.limit:         # make room: the visitor who has been idle longest
                     free = [k for k, b in self.boxes.items() if not b.active]
@@ -106,6 +123,7 @@ class SandboxMiddleware:
 
     def __init__(self, app: Any, sandboxes: Sandboxes):
         self.app, self.sandboxes = app, sandboxes
+        self.upload_gate = asyncio.Lock()
 
     async def __call__(self, scope: dict, receive: Any, send: Any) -> None:
         if scope["type"] != "http":
@@ -135,18 +153,27 @@ class SandboxMiddleware:
         async def refuse(status: int, message: str) -> None:
             await JSONResponse({"detail": {"message": message}}, status)(scope, receive, out)
 
+        if path == "/api/health":
+            self.sandboxes.sweep()
         if not path.startswith("/api/") or path in ("/api/health", "/api/demo/status"):
             return await self.app(scope, receive, out)
         if not sid:
             return await refuse(403, "Open the page first and allow cookies: the demo needs one to keep your data separate.")
+        is_upload = method == "POST" and UPLOAD.match(path) is not None
         if method in WRITES:
             for rx, what in BLOCKED:
                 if rx.search(path):
                     return await refuse(403, f"{what} not available in the public demo. Run the app on your computer to use it.")
             # The stated length is enforced by the server. Bodies without one are refused, so nothing unbounded is read.
             size = head.get(b"content-length")
-            if (size is None and b"transfer-encoding" in head) or (size and (not size.isdigit() or int(size) > MAX_BODY)):
-                return await refuse(413, "The request is too large for the public demo.")
+            limit = get_settings().upload_max_mb * 1024 * 1024 + 64 * 1024 if is_upload else MAX_BODY      # room for the form fields
+            if (size is None and b"transfer-encoding" in head) or (size and (not size.isdigit() or int(size) > limit)):
+                if size and size.isdigit() and int(size) <= DRAIN:      # answer after the upload, or browsers report a network error
+                    more = True
+                    while more:
+                        msg = await receive()
+                        more = msg["type"] == "http.request" and msg.get("more_body", False)
+                return await refuse(413, f"File is larger than {get_settings().upload_max_mb} MB." if is_upload else "The request is too large for the public demo.")
         if path == "/api/demo/reset" and method == "POST":
             if not self.sandboxes.reset(sid):
                 return await refuse(409, "Another action is still running. Try again in a moment.")
@@ -166,11 +193,41 @@ class SandboxMiddleware:
             if method in WRITES and sum(f.stat().st_size for f in box.path.parent.glob(f"{box.path.name}*")) > MAX_DB:
                 return await refuse(409, "Your demo copy is full. Reset it to continue.")
             token = session_scope.set(box.make)
-            await self.app(scope, receive, out)
+            if not is_upload:
+                return await self.app(scope, receive, out)
+            while box.uploads and now - box.uploads[0] > 3600:
+                box.uploads.popleft()
+            if len(box.uploads) >= MAX_UPLOADS_PER_HOUR:
+                return await refuse(429, "Too many uploads. Try again in an hour.")
+            box.uploads.append(now)
+            body = await _receive_all(receive)            # read slow connections before taking the gate
+            async with self.upload_gate:                  # one file in memory at a time
+                await self.app(scope, body, out)
         finally:
             if token:
                 session_scope.reset(token)
             self.sandboxes.leave(box)
+
+
+async def _receive_all(receive: Any) -> Any:
+    """The body is at most a few megabytes: its length was checked."""
+    parts, more = [], True
+    while more:
+        msg = await receive()
+        if msg["type"] == "http.disconnect":
+            return receive
+        parts.append(msg.get("body", b""))
+        more = msg.get("more_body", False)
+    sent = False
+
+    async def replay() -> dict:
+        nonlocal sent
+        if sent:
+            return await receive()
+        sent = True
+        return {"type": "http.request", "body": b"".join(parts), "more_body": False}
+
+    return replay
 
 
 router = APIRouter(prefix="/demo", tags=["demo"])
@@ -178,7 +235,8 @@ router = APIRouter(prefix="/demo", tags=["demo"])
 
 @router.get("/status")
 def status(s: Settings = Depends(get_settings)) -> dict[str, Any]:
-    return {"public_demo": s.public_demo, "idle_minutes": s.demo_idle_minutes}
+    return {"public_demo": s.public_demo, "idle_minutes": s.demo_idle_minutes,
+            "upload": {"max_mb": s.upload_max_mb, "max_rows": s.upload_max_rows, "excel": s.upload_excel}}
 
 
 def serve_frontend(app: FastAPI, dist: Path) -> None:

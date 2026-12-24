@@ -52,6 +52,13 @@ class Settings(BaseSettings):
     connector_backoff_s: float = 0.2          # first retry delay; doubles each time
     sync_scheduler_enabled: bool = False      # opt-in: periodic read-only sync inside the API process
 
+    # Uploads. The public demo lowers these: it has little memory and takes files from strangers.
+    upload_max_mb: int = 20
+    upload_max_rows: int = 100_000
+    upload_max_campaigns: int | None = None
+    upload_max_span_days: int | None = None
+    upload_excel: bool = True
+
     # Public demo (deploy/Dockerfile). Every visitor gets a private, temporary copy of the seeded database.
     public_demo: bool = False
     demo_template_db: Path | None = None
@@ -69,6 +76,10 @@ class Settings(BaseSettings):
                 raise ValueError("PUBLIC_DEMO needs DEMO_TEMPLATE_DB. Create it with scripts/seed_public_demo.py.")
             self.sync_scheduler_enabled = False
             self.cors_origins = []
+            self.upload_max_mb = min(self.upload_max_mb, 2)
+            self.upload_max_rows = min(self.upload_max_rows, 20_000)
+            self.upload_max_campaigns, self.upload_max_span_days = 50, 800
+            self.upload_excel = False             # a small workbook can unpack to gigabytes
         return self
 
     @property

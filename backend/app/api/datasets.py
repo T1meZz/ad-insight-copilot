@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.core import ingestion
 from app.core.datasets import load_demo, save_dataset
 from app.db.models import Dataset
@@ -17,9 +18,8 @@ def _ingestion_http_error(exc: ingestion.IngestionError) -> HTTPException:
     return HTTPException(status_code=422, detail={"message": str(exc), **exc.payload})
 
 
-async def _read(file: UploadFile) -> bytes:
-    content = await file.read(ingestion.MAX_BYTES + 1)
-    return content
+def _read(file: UploadFile) -> bytes:
+    return file.file.read(get_settings().upload_max_mb * 1024 * 1024 + 1)
 
 
 @router.post("/demo", response_model=DemoLoadOut)
@@ -29,15 +29,15 @@ def load_demo_dataset(force_new: bool = False, db: Session = Depends(get_db)):
 
 
 @router.post("/preview", response_model=PreviewOut)
-async def preview_upload(file: UploadFile = File(...)):
+def preview_upload(file: UploadFile = File(...)):
     try:
-        return ingestion.preview(await _read(file), file.filename or "")
+        return ingestion.preview(_read(file), file.filename or "")
     except ingestion.IngestionError as exc:
         raise _ingestion_http_error(exc) from exc
 
 
 @router.post("/upload", response_model=DatasetOut, status_code=201)
-async def upload_dataset(
+def upload_dataset(
     file: UploadFile = File(...),
     name: str | None = Form(None),
     mapping: str | None = Form(None, description="JSON object: standard column -> source column"),
@@ -53,11 +53,14 @@ async def upload_dataset(
             raise HTTPException(422, detail={"message": "mapping must be a JSON object"}) from exc
     filename = file.filename or "upload"
     try:
-        result = ingestion.ingest(await _read(file), filename, parsed_mapping)
+        result = ingestion.ingest(_read(file), filename, parsed_mapping)
     except ingestion.IngestionError as exc:
         raise _ingestion_http_error(exc) from exc
-    return save_dataset(db, result, name=name or filename.rsplit(".", 1)[0], source_type="upload",
-                        is_synthetic=False, file_name=filename)
+    try:
+        return save_dataset(db, result, name=name or filename.rsplit(".", 1)[0], source_type="upload",
+                            is_synthetic=False, file_name=filename)
+    except ingestion.IngestionError as exc:
+        raise _ingestion_http_error(exc) from exc
 
 
 @router.get("", response_model=list[DatasetOut])

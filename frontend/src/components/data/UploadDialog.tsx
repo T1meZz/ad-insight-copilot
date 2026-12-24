@@ -1,5 +1,6 @@
 import { FileUp, Loader2 } from "lucide-react";
 import { useRef, useState } from "react";
+import { useUploadLimits } from "../../api/server";
 import { usePreview, useUpload } from "../../api/hooks";
 import type { Dataset } from "../../api/types";
 import { Button } from "../ui/Button";
@@ -34,6 +35,8 @@ export function missingFields(mapping: Record<string, string | null>): string[] 
 export function UploadDialog({ open, onClose, onUploaded }: {
   open: boolean; onClose: () => void; onUploaded: (ds: Dataset) => void;
 }) {
+  const limits = useUploadLimits();
+  const [tooBig, setTooBig] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [mapping, setMapping] = useState<Record<string, string | null>>({});
@@ -42,11 +45,13 @@ export function UploadDialog({ open, onClose, onUploaded }: {
   const preview = usePreview();
   const upload = useUpload();
 
-  const reset = () => { setFile(null); setMapping({}); setName(""); preview.reset(); upload.reset(); };
+  const reset = () => { setTooBig(false); setFile(null); setMapping({}); setName(""); preview.reset(); upload.reset(); };
   const close = () => { reset(); onClose(); };
 
   const choose = (f: File | undefined) => {
     if (!f) return;
+    setTooBig(f.size > limits.max_mb * 1024 * 1024);
+    if (f.size > limits.max_mb * 1024 * 1024) return;
     upload.reset();
     setFile(f);
     setName(f.name.replace(/\.[^.]+$/, ""));
@@ -94,9 +99,11 @@ export function UploadDialog({ open, onClose, onUploaded }: {
                 {file ? "choose another" : "browse"}
               </button>
             </p>
-            <p className="mt-1 text-xs text-slate-500">.csv, .xlsx · up to 20 MB / 100,000 rows · one row per day × campaign (× optional dimensions)</p>
+            <p className="mt-1 text-xs text-slate-500">{limits.excel ? ".csv, .xlsx" : ".csv"} · up to {limits.max_mb} MB / {limits.max_rows.toLocaleString("en-US")} rows · one row per day × campaign (× optional dimensions)</p>
+            <p className="mt-1 text-xs"><a className="font-medium text-brand-700 hover:underline" href="/sample-campaign.csv" download>Download a sample file</a></p>
+            {tooBig && <p role="alert" className="mt-2 text-xs text-rose-700">File is larger than {limits.max_mb} MB.</p>}
             <input
-              ref={inputRef} type="file" accept=".csv,.xlsx,.xls" className="hidden" data-testid="file-input"
+              ref={inputRef} type="file" accept={limits.excel ? ".csv,.xlsx,.xls" : ".csv"} className="hidden" data-testid="file-input"
               onChange={(e) => { choose(e.target.files?.[0]); e.target.value = ""; }}
             />
           </div>

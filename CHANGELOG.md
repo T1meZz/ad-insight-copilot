@@ -3,8 +3,15 @@
 ## Unreleased
 
 ### Added
+- Uploads in the public demo: private to the visitor, small, and deleted when idle. A sample file and a one-click first analysis.
 - Public demo mode with a private, temporary database for every visitor, a single-container image, a Render Blueprint, a smoke test and a workflow that checks the image. Off by default.
 - Phone and tablet layout: the side menu becomes a drawer below 1024 px, and wide tables scroll inside their card.
+
+### Fixed
+- Malformed CSV and JSON files could use hundreds of megabytes or never finish. They are now refused at once.
+- Reasons for a refused field mapping were not shown.
+- Parsing an upload blocked all other requests.
+- Names from uploaded files were not escaped in the HTML export of client reports.
 
 ## 0.3.0 (2026-12-21)
 

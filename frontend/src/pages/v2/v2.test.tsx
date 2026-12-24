@@ -159,6 +159,23 @@ describe("learning, integration, business, benchmark", () => {
     expect(screen.getByText(/Unreadable date: 1 row, removed/)).toBeInTheDocument();
     expect((calls.find((c) => c.path.endsWith("/import"))!.body as FormData).get("confirmed")).toBe("true");
   });
+ it("analyzes an imported file in one click and names the server's limits", async () => {
+    const { calls } = get({
+      "GET /demo/status": () => ({ public_demo: true, idle_minutes: 60, upload: { max_mb: 2, max_rows: 20000, excel: false } }),
+      "POST /v2/mapping/preview": () => ({ columns: ["Day"], rows: 3, sample: [{ Day: "2026-01-01" }], suggested: { date: "Day" }, targets: ["date"], problems: [] }),
+      "POST /v2/mapping/import": () => ({ campaign_id: 2, report: { rows_total: 3, rows_loaded: 3, issues: [], date_min: "2026-01-01", date_max: "2026-01-02" } }),
+      "POST /v2/campaigns/2/rounds": () => ({ id: 77 }), "POST /v2/rounds/77/analyze": () => ({}),
+    });
+    renderApp("/business?tab=import");
+    expect(await screen.findByText("CSV or JSON, up to 2 MB and 20,000 rows.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Select file")).toHaveAttribute("accept", ".csv,.json");
+    fireEvent.change(screen.getByLabelText("Select file"), { target: { files: [new File(["x"], "data.csv")] } });
+    fireEvent.click(await screen.findByLabelText("The mapping and definitions are correct"));
+    fireEvent.click(screen.getByRole("button", { name: "Import data" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Analyze now" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Pending campaign" })).toBeInTheDocument();
+    expect(calls.filter((c) => c.method === "POST").map((c) => c.path).slice(-2)).toEqual(["/v2/campaigns/2/rounds", "/v2/rounds/77/analyze"]);
+  });
   it("never shows scores for systems that were not run", async () => {
     get(); renderApp("/benchmark");
     const t = await screen.findByRole("table", { name: "Diagnosis benchmark" });
