@@ -6,6 +6,8 @@
 
 ![Five optimization rounds with effects, intervals, results and decisions](docs/screenshots/v2-timeline.jpg)
 
+**[Open the live demo](https://ad-insight-copilot.onrender.com/optimize)**. It sleeps when unused, so the first visit can take about a minute.
+
 > **Everything runs on simulated or synthetic data.** The Mock DSP is a simulator. No advertising platform is connected, no real budget can be changed, and all brands are fictional.
 
 ## The problem

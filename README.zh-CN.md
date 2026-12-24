@@ -6,6 +6,8 @@
 
 ![五轮优化的效果、区间、结果与决策](docs/screenshots/v2-timeline-zh.jpg)
 
+**[打开在线演示](https://ad-insight-copilot.onrender.com/optimize)**，在右上角选择“中文”。闲置时会休眠，首次打开可能需要约一分钟。
+
 > **全部使用模拟或合成数据。** Mock DSP 是模拟器，没有连接任何广告平台，也无法改动真实预算。所有品牌均为虚构。
 
 ## 解决什么问题
