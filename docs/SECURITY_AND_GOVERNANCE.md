@@ -43,11 +43,11 @@ There is no code that can write to a real platform. The policy engine also refus
 
 - Keys live in `.env`, which git ignores. They are not stored in the database, logged or returned by the API.
 - Formulas are parsed with a whitelist and never executed.
-- Uploads are limited to 20 MB and 100,000 rows.
+- Uploads are limited to 20 MB, 100,000 rows and 200 columns, and lower in the public demo.
 
 ## Public demo
 
-`PUBLIC_DEMO=true` is the only mode meant for the internet. It isolates visitors, refuses uploads and does not start with a model or key configured. See [PUBLIC_DEMO.md](PUBLIC_DEMO.md).
+`PUBLIC_DEMO=true` is the only mode meant for the internet. It isolates visitors, limits uploads and does not start with a model or key configured. See [PUBLIC_DEMO.md](PUBLIC_DEMO.md).
 
 ## Known gaps
 

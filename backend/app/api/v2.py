@@ -16,7 +16,7 @@ from app.benchmark import suite
 from app.business import capability, mapping as mp
 from app.business.formula import FormulaError
 from app.business.profiles import BusinessProfile
-from app.config import REPO_DIR
+from app.config import REPO_DIR, get_settings
 from app.core.ingestion import IngestionError
 from app.db.models_v2 import (Approval, AuditLog, BenchmarkRun, BusinessProfileRow, CampaignV2, EvaluationRow, ExecutionRecord, ExperimentRow, FactRow, OptimizationRound, PerfRow,
                               PolicyVersion, StrategyRow, SyncJob)
@@ -33,7 +33,6 @@ from app.rounds.strategy import CATALOGUE, Cand
 
 router = APIRouter(prefix="/v2", tags=["v2"])
 DB = Annotated[Session, Depends(get_db)]
-MAX_UPLOAD = 20 * 1024 * 1024
 _demo_lock = threading.Lock()
 
 
@@ -74,9 +73,10 @@ def save_profile(body: dict[str, Any], db: DB, ws: WS) -> dict[str, Any]:
 
 
 def _read(f: UploadFile) -> pd.DataFrame:
-    content = f.file.read(MAX_UPLOAD + 1)
-    if len(content) > MAX_UPLOAD:
-        raise HTTPException(413, "The file is larger than 20 MB.")
+    mb = get_settings().upload_max_mb
+    content = f.file.read(mb * 1024 * 1024 + 1)
+    if len(content) > mb * 1024 * 1024:
+        raise HTTPException(413, f"File is larger than {mb} MB.")
     return mp.read_any(content, f.filename or "upload.csv")
 
 
@@ -515,6 +515,6 @@ def install_error_handlers(app: Any) -> None:
 
     @app.exception_handler(IngestionError)
     async def _ing(_: Any, e: IngestionError) -> JSONResponse:
-        return JSONResponse({"detail": {"message": str(e), "details": getattr(e, "details", None)}}, 422)
+        return JSONResponse({"detail": {"message": str(e), "details": e.payload}}, 422)
 
 

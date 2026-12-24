@@ -2,6 +2,8 @@
 import io
 
 import pandas as pd
+from types import SimpleNamespace
+
 import pytest
 
 from app.core import ingestion as ing
@@ -155,11 +157,11 @@ def test_all_rows_invalid():
 
 
 def test_size_and_row_limits(monkeypatch):
-    monkeypatch.setattr(ing, "MAX_BYTES", 10)
+    lim = SimpleNamespace(upload_max_mb=0, upload_max_rows=100, upload_excel=True)
+    monkeypatch.setattr(ing, "get_settings", lambda: lim)
     with pytest.raises(ing.IngestionError, match="larger than"):
         ing.read_table(GOOD.encode(), "x.csv")
-    monkeypatch.setattr(ing, "MAX_BYTES", 10_000)
-    monkeypatch.setattr(ing, "MAX_ROWS", 1)
+    lim.upload_max_mb, lim.upload_max_rows = 1, 1
     with pytest.raises(ing.IngestionError, match="limit"):
         ing.read_table(GOOD.encode(), "x.csv")
 

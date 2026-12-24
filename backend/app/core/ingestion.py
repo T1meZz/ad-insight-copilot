@@ -6,6 +6,7 @@ and counted; suspicious-but-plausible rows are kept and reported as warnings.
 """
 from __future__ import annotations
 
+import csv
 import io
 import re
 from dataclasses import dataclass, field
@@ -14,8 +15,9 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-MAX_BYTES = 20 * 1024 * 1024
-MAX_ROWS = 100_000
+from app.config import get_settings
+
+MAX_COLS = 200
 SUPPORTED_EXT = (".csv", ".xlsx", ".xls")
 
 VOLUME_COLS = ["impressions", "clicks", "conversions"]
@@ -79,21 +81,77 @@ def normalize_header(name: Any) -> str:
     return s
 
 
+def check_size(rows: int, cols: int) -> None:
+    limit = get_settings().upload_max_rows
+    if rows > limit:
+        raise IngestionError(f"File has {rows:,} rows; the limit is {limit:,}.")
+    if cols > MAX_COLS:
+        raise IngestionError(f"File has {cols:,} columns; the limit is {MAX_COLS}.")
+
+
+def check_scope(dates: pd.Series, campaigns: int = 1) -> None:
+    """Analysis time grows with days and campaigns. Unlimited unless configured."""
+    lim = get_settings()
+    if lim.upload_max_campaigns and campaigns > lim.upload_max_campaigns:
+        raise IngestionError(f"File has {campaigns:,} campaigns; the limit is {lim.upload_max_campaigns}.")
+    if lim.upload_max_span_days and len(dates):
+        span = (max(dates) - min(dates)).days + 1
+        if span > lim.upload_max_span_days:
+            raise IngestionError(f"The dates cover {span:,} days; the limit is {lim.upload_max_span_days}. Check for wrong years.")
+
+
+# the words pandas reads as "no value"
+_NA = {"", "#N/A", "#N/A N/A", "#NA", "-1.#IND", "-1.#QNAN", "-NaN", "-nan", "1.#IND", "1.#QNAN", "<NA>", "N/A", "NA", "NULL", "NaN", "None", "n/a", "nan", "null"}
+
+
+def _read_csv(text: str) -> pd.DataFrame:
+    """Row by row with fixed width. pandas guesses the shape of a file, and malformed ones can make it use
+    gigabytes or never finish."""
+    limit = get_settings().upload_max_rows
+    first = next((x for x in io.StringIO(text, newline=None) if x.strip()), "")
+    reader = csv.reader(io.StringIO(text, newline=None), delimiter=max(",;\t|", key=first.count))
+    head: list[str] = []
+    rows: list[list[str | None]] = []
+    try:
+        for r in reader:
+            if not r or (len(r) == 1 and not r[0].strip()):
+                continue
+            if not head:
+                if len(r) > MAX_COLS:
+                    raise IngestionError(f"File has {len(r):,} columns; the limit is {MAX_COLS}.")
+                for i, c in enumerate(r):
+                    name = c or f"Unnamed: {i}"
+                    n = sum(h == name or h.startswith(f"{name}.") for h in head)
+                    head.append(f"{name}.{n}" if name in head else name)
+                continue
+            if len(r) > len(head) and any(c.strip() for c in r[len(head):]):
+                raise IngestionError(f"Line {reader.line_num:,} has more values than the header. Put quotes around values that contain the separator.")
+            if len(rows) >= limit:
+                raise IngestionError(f"File has too many rows; the limit is {limit:,}.")
+            rows.append([None if c in _NA else c for c in r[:len(head)]] + [None] * (len(head) - len(r)))
+    except csv.Error as exc:
+        raise IngestionError(f"Could not parse the file: {exc}") from exc
+    return pd.DataFrame(rows, columns=head, dtype=object)
+
+
 def read_table(content: bytes, filename: str) -> pd.DataFrame:
     if not content:
         raise IngestionError("The file is empty.")
-    if len(content) > MAX_BYTES:
-        raise IngestionError(f"File is larger than {MAX_BYTES // (1024 * 1024)} MB.")
+    lim = get_settings()
+    if len(content) > lim.upload_max_mb * 1024 * 1024:
+        raise IngestionError(f"File is larger than {lim.upload_max_mb} MB.")
     name = filename.lower()
     if not name.endswith(SUPPORTED_EXT):
         raise IngestionError("Unsupported file type. Upload a .csv or .xlsx file.")
+    if not lim.upload_excel and not name.endswith(".csv"):
+        raise IngestionError("Excel files are not accepted here. Save the sheet as CSV and upload that.")
 
     try:
         if name.endswith(".csv"):
             df = None
             for enc in ("utf-8-sig", "cp1252", "latin-1"):
                 try:
-                    df = pd.read_csv(io.BytesIO(content), dtype=str, encoding=enc, sep=None, engine="python")
+                    df = _read_csv(content.decode(enc))
                     break
                 except UnicodeDecodeError:
                     continue
@@ -109,8 +167,7 @@ def read_table(content: bytes, filename: str) -> pd.DataFrame:
     df = df.dropna(how="all")
     if df.empty:
         raise IngestionError("The file has a header but no data rows.")
-    if len(df) > MAX_ROWS:
-        raise IngestionError(f"File has {len(df):,} rows; the limit is {MAX_ROWS:,}.")
+    check_size(len(df), len(df.columns))
     return df.reset_index(drop=True)
 
 

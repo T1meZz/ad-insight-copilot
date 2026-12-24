@@ -1,7 +1,8 @@
 import { Plus, Trash2, Upload } from "lucide-react";
 import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ApiError } from "../../api/client";
+import { useUploadLimits } from "../../api/server";
 import { useV2, useV2Action, type CampaignSummary, type ImportReport, type MappingPreview, type MetricDef, type ProfileDef, type ProfileRow, type Unit } from "../../api/v2";
 import { BusyButton, Field, inputCls, Table, Td } from "../../components/v2/bits";
 import { Badge } from "../../components/ui/Badge";
@@ -78,6 +79,10 @@ function Import({ profiles }: { profiles: ProfileRow[] }) {
   const [key, setKey] = useState("ecommerce"), [name, setName] = useState(""), [into, setInto] = useState("");
   const [map, setMap] = useState<Record<string, string | null>>({});
   const [ok, setOk] = useState(false);
+  const [tooBig, setTooBig] = useState(false);
+  const limits = useUploadLimits(), nav = useNavigate(), first = useV2Action<{ id: number }>();
+  // the usual next two clicks in one: start a round and compare the latest days with the first two weeks
+  const analyze = (cid: number) => first.mutate({ path: `/campaigns/${cid}/rounds`, body: {} }, { onSuccess: (r) => first.mutate({ path: `/rounds/${r.id}/analyze` }, { onSuccess: () => nav(`/optimize/${cid}`) }) });
   const [meta, setMeta] = useState({ currency: "", fx_rate_to_profile: "", timezone: "", attribution_window: "", click_type: "link" });
   const camps = useV2<CampaignSummary[]>("/campaigns");
   const prev = useV2Action<MappingPreview>(), run = useV2Action<{ campaign_id: number; report: ImportReport }>();
@@ -89,22 +94,23 @@ function Import({ profiles }: { profiles: ProfileRow[] }) {
   const M = (k: keyof typeof meta, l: string, ph: string, hint?: string) => <Field label={l} hint={hint}><input className={inputCls} placeholder={ph} value={meta[k]} onChange={(e) => { setMeta({ ...meta, [k]: e.target.value }); setOk(false); }} /></Field>;
   return (
     <div className="space-y-6">
-      <Card><CardHeader title="Choose a file" subtitle="One campaign per file: rows of several campaigns would be added together. CSV, XLSX or JSON with one row per day and segment." />
+      <Card><CardHeader title="Choose a file" subtitle="One campaign per file: rows of several campaigns would be added together. One row per day and segment, with at least 24 days for an analysis."
+        action={<a className="text-xs font-medium text-brand-700 hover:underline" href="/sample-campaign.csv" download>Download a sample file</a>} />
         <div className="grid items-end gap-4 px-5 py-4 sm:grid-cols-3">
           <Field label="Business profile"><Select className="w-full" value={key} onChange={(e) => { setKey(e.target.value); if (file) preview(file, e.target.value); }}>{profiles.map((x) => <option key={x.profile_key} value={x.profile_key}>{x.definition.name}</option>)}</Select></Field>
           <Field label="Import into"><Select className="w-full" value={into} onChange={(e) => setInto(e.target.value)}><option value="">A new campaign</option>{camps.data?.filter((c) => c.source === "upload" && c.profile_key === key).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>
-          <label className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50"><Upload className="h-4 w-4" />{file ? file.name : "Select file"}<input type="file" accept=".csv,.xlsx,.json" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) { setFile(f); setName(f.name.replace(/\.[^.]+$/, "")); preview(f, key); } }} /></label>
-        </div>{prev.error && <div className="px-5 pb-4"><ErrorState message={prev.error.message} /></div>}</Card>
+          <label className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50"><Upload className="h-4 w-4" />{file ? file.name : "Select file"}<input type="file" accept={limits.excel ? ".csv,.xlsx,.json" : ".csv,.json"} className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) setTooBig(f.size > limits.max_mb * 1024 * 1024); if (f && f.size <= limits.max_mb * 1024 * 1024) { setFile(f); setName(f.name.replace(/\.[^.]+$/, "")); preview(f, key); } }} /></label>
+        </div><p className="px-5 pb-4 text-xs text-slate-500">{limits.excel ? "CSV, XLSX or JSON" : "CSV or JSON"}, up to {limits.max_mb} MB and {limits.max_rows.toLocaleString("en-US")} rows.</p>{tooBig && <div className="px-5 pb-4"><ErrorState message={`File is larger than ${limits.max_mb} MB.`} /></div>}{prev.error && <div className="px-5 pb-4"><ErrorState message={prev.error.message} /></div>}</Card>
       {p && file && <>
         <Card><CardHeader title="Match the columns" subtitle={`${p.rows.toLocaleString()} rows. Leave a field empty if the file does not have it: metrics that need it will be marked as missing.`} />
           <Table label="Field mapping" head={["Standard field", "Column in the file", "First value"]}>
-            {p.targets.map((t) => <tr key={t}><Td>{pretty(t)}{["date", "impressions", "spend"].includes(t) && <Badge className="ml-2">Required</Badge>}</Td><Td><Select aria-label={`Column for ${t}`} value={map[t] ?? ""} onChange={(e) => { setMap({ ...map, [t]: e.target.value || null }); setOk(false); }}><option value="">Not in the file</option>{p.columns.map((c) => <option key={c}>{c}</option>)}</Select></Td><Td className="text-slate-500">{map[t] ? p.sample[0]?.[map[t]!] ?? "" : ""}</Td></tr>)}
+            {p.targets.map((t) => <tr key={t}><Td>{pretty(t)}{["date", "impressions", "spend"].includes(t) && <Badge className="ml-2">Required</Badge>}</Td><Td><Select aria-label={`Column for ${t}`} value={map[t] ?? ""} onChange={(e) => { setMap({ ...map, [t]: e.target.value || null }); setOk(false); }}><option value="">Not in the file</option>{p.columns.map((c) => <option key={c} value={c} translate="no">{c}</option>)}</Select></Td><Td className="text-slate-500"><span translate="no">{map[t] ? p.sample[0]?.[map[t]!] ?? "" : ""}</span></Td></tr>)}
           </Table></Card>
         <Card><CardHeader title="Check the definitions" subtitle="Leave blank only if the file matches the profile. A mismatch blocks the import, because it would change what a metric means." />
           <div className="grid gap-4 px-5 py-4 sm:grid-cols-3 lg:grid-cols-5">{M("currency", "Currency in the file", prof.currency)}{M("fx_rate_to_profile", `Exchange rate to ${prof.currency}`, "1.0", "Needed if the currency differs")}{M("timezone", "Time zone of the days", prof.timezone)}{M("attribution_window", "Attribution window", prof.attribution_window)}<Field label="Clicks count"><Select className="w-full" value={meta.click_type} onChange={(e) => { setMeta({ ...meta, click_type: e.target.value }); setOk(false); }}><option value="link">Link clicks</option><option value="all">All clicks</option></Select></Field></div>
           <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 px-5 py-3">{!into && <input aria-label="Campaign name" className={`${inputCls} max-w-xs`} value={name} onChange={(e) => setName(e.target.value)} />}<label className="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />The mapping and definitions are correct</label><BusyButton className="ml-auto" variant="primary" busy={run.isPending} disabled={!ok} onClick={submit}>Import data</BusyButton></div>
           {run.error && <div className="px-5 pb-4"><ErrorState message={errs?.map((e) => e.message).join(" ") ?? run.error.message} /></div>}
-          {run.data && <div className="border-t border-slate-100 px-5 py-4 text-sm text-slate-700">{run.data.report.rows_loaded.toLocaleString()} of {run.data.report.rows_total.toLocaleString()} rows imported, {run.data.report.date_min} to {run.data.report.date_max}. <Link className="font-medium text-brand-700 hover:underline" to={`/optimize/${run.data.campaign_id}`}>Open the campaign</Link>{run.data.report.issues.length > 0 && <ul className="mt-2 list-disc pl-5 text-slate-600">{run.data.report.issues.map((i) => <li key={i.code}>{i.message}: {i.count} row{i.count === 1 ? "" : "s"}{i.dropped ? ", removed" : ", kept"}</li>)}</ul>}</div>}</Card>
+          {run.data && <div className="border-t border-slate-100 px-5 py-4 text-sm text-slate-700">{run.data.report.rows_loaded.toLocaleString()} of {run.data.report.rows_total.toLocaleString()} rows imported, {run.data.report.date_min} to {run.data.report.date_max}. <div className="my-3 flex flex-wrap items-center gap-4"><BusyButton variant="primary" busy={first.isPending} onClick={() => analyze(run.data!.campaign_id)}>Analyze now</BusyButton><Link className="font-medium text-brand-700 hover:underline" to={`/optimize/${run.data.campaign_id}`}>Open the campaign</Link></div>{first.error && <ErrorState message={first.error.message} />}{run.data.report.issues.length > 0 && <ul className="mt-2 list-disc pl-5 text-slate-600">{run.data.report.issues.map((i) => <li key={i.code}>{i.message}: {i.count} row{i.count === 1 ? "" : "s"}{i.dropped ? ", removed" : ", kept"}</li>)}</ul>}</div>}</Card>
       </>}
     </div>);
 }

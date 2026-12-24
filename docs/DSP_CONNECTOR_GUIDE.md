@@ -27,6 +27,18 @@ Raise `RateLimited`, `ApiTimeout` or `ApiUnavailable` for errors worth retrying,
 - Retries wait 0.2, 0.4 and 0.8 seconds, set by `CONNECTOR_BACKOFF_S`. Use longer waits for real platforms.
 - Scheduled sync is read only and off by default (`SYNC_SCHEDULER_ENABLED`). Execution never runs on a schedule.
 
+## Getting access
+
+Checked on 2026-12-24. Confirm with the platform before you start.
+
+| Platform | What you need |
+|---|---|
+| Google DV360 | A DV360 seat with a user profile, a Google Cloud project and OAuth 2.0 credentials. No developer token. Reports come from the separate Bid Manager API. [Google's guide](https://developers.google.com/display-video/api/guides/getting-started/overview) |
+| The Trade Desk | An existing partnership. API access and sandbox are enabled by the account team. This comes from third-party guides, not from The Trade Desk |
+| TikTok Ads | A developer account, an approved app, and authorization by the advertiser. App review may take 2 to 3 business days. [TikTok's guide](https://business-api.tiktok.com/portal/docs/marketing-api-get-started/v1.3) |
+
+Until a connector exists, export a daily report from the platform and import it under Business Setup.
+
 ## Order of work for a real platform
 
 1. Read-only connector with recorded responses as test data. Map every field to the profile and check click type, attribution window, currency and time zone.

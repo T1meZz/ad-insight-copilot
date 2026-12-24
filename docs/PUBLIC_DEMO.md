@@ -1,6 +1,6 @@
 # Public demo
 
-A version that is safe to put on the internet: simulated data, no language model, no keys, no uploads, and a private temporary copy of the data for every visitor.
+A version that is safe to put on the internet: simulated data, no language model, no keys, and a private temporary copy of the data for every visitor. Visitors can upload a small file for a first analysis.
 
 **Status:** live at <https://ad-insight-copilot.onrender.com> since 2026-12-21. All checks in `deploy/smoke_test.py` pass there. One full test round took about 9 seconds of waiting in total.
 
@@ -44,6 +44,20 @@ Run one instance only: visitor copies are tracked inside the process. Put HTTPS 
 - Every request uses only that copy. It is deleted after 60 idle minutes, when the visitor resets it, or when the service restarts.
 - If all places are taken, the visitor who has been idle longest loses their copy.
 
+## Uploads
+
+Visitors can upload CSV under Overview, and CSV or JSON under Business Setup. The file is read, checked and stored only in that visitor's copy. It is deleted with the copy, also when nobody visits: every health check removes idle copies. `sample-campaign.csv` is a synthetic file for trying it.
+
+| Protection | Value |
+|---|---|
+| File size, rows, columns | 2 MB, 20,000, 200 |
+| Campaigns, days covered | 50, 800 |
+| Uploads per visitor | 40 an hour, one processed at a time on the server |
+| Excel | Refused: a small workbook can unpack to gigabytes |
+| Parser | Row by row with fixed width. pandas does not guess the format, because malformed files made it use 700 MB or never finish |
+
+A results page never treats text from a file as HTML. Uploaded campaigns cannot run changes: they get a diagnosis, proposed strategies and before-and-after comparisons.
+
 ## Limits
 
 | Setting | Value |
@@ -51,15 +65,15 @@ Run one instance only: visitor copies are tracked inside the process. Put HTTPS 
 | Visitors with their own copy | 15 on Render (`DEMO_MAX_VISITORS`) |
 | Idle time | 60 minutes (`DEMO_IDLE_MINUTES`) |
 | Requests per visitor | 240 a minute |
-| Request size, copy size | 256 KB, 40 MB |
-| Refused | Uploads, knowledge-base changes, evaluation and benchmark runs, model connection test, scheduled sync |
+| Request size without a file, copy size | 256 KB, 40 MB |
+| Refused | Knowledge-base changes, evaluation and benchmark runs, model connection test, scheduled sync |
 
 The server does not start in demo mode if a language model or an API key is configured.
 
-**Measured on macOS:** 250 MB of memory after start, about 410 MB after 15 visitors each opened every round and ran a new analysis at the same time. No request failed, and the slowest took 2.9 seconds. Render's free CPU is much slower, so expect several seconds for steps such as "Analyze".
+**Measured on macOS:** 250 MB of memory after start, about 410 MB after 15 visitors each opened every round and ran a new analysis at the same time. No request failed, and the slowest took 2.9 seconds. With eight visitors uploading files of 17,280 rows at the same time, the peak was 427 MB and nothing failed.
 
 ## Remaining risks
 
 - Anyone can take up places by opening many sessions. The demo then loses other visitors' changes, not more than that.
-- Text typed by a visitor stays in their copy until it is deleted. The page asks visitors not to enter client data.
+- Uploaded files and typed text pass through Render and stay on its disk until the copy is deleted. There is no sign-in, so the page asks visitors to remove names and confidential details first. It is not a place for client data.
 - Render keeps its own access logs, which include IP addresses.

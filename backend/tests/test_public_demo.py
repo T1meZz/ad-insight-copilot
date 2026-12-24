@@ -1,6 +1,9 @@
 """Public demo: visitors are separated, risky actions are refused, nothing changes when the mode is off."""
+import json
 import sqlite3
 import time
+import tracemalloc
+from pathlib import Path
 
 import pytest
 from fastapi import FastAPI
@@ -71,11 +74,99 @@ def test_refused_actions_match_real_routes(demo):
     for rx, _ in pd.BLOCKED:
         assert any(rx.search(p) for p in writes), rx.pattern
     c = visitor(demo)
-    for p in ("/api/datasets/upload", "/api/v2/mapping/import", "/api/kb/documents", "/api/eval/runs", "/api/v2/benchmark/run", "/api/v2/campaigns/1/schedule"):
+    for p in ("/api/kb/documents", "/api/eval/runs", "/api/v2/benchmark/run", "/api/v2/campaigns/1/schedule"):
         assert c.request("PUT" if p.endswith("schedule") else "POST", p).status_code == 403
     assert c.post("/api/kb/search", json={"query": "ctr"}).status_code == 200
     assert c.post("/api/v2/campaigns", content=b"x" * (pd.MAX_BODY + 1)).status_code == 413
     assert c.post("/api/v2/campaigns", content=iter([b"{}"])).status_code == 413          # length not stated
+
+
+SAMPLE = (Path(__file__).resolve().parents[2] / "frontend/public/sample-campaign.csv").read_bytes()
+
+
+def imported(c, content=SAMPLE, name="s.csv", **mapping):
+    f = {"file": (name, content)}
+    p = c.post("/api/v2/mapping/preview", files=f, data={"profile_key": "ecommerce"})
+    if p.status_code != 200:
+        return p
+    m = json.dumps({**p.json()["suggested"], **mapping})
+    return c.post("/api/v2/mapping/import", files=f, data={"profile_key": "ecommerce", "name": "My file", "mapping": m, "confirmed": "true"})
+
+
+def test_upload_gives_a_private_first_analysis(demo):
+    a, b = visitor(demo), visitor(demo)
+    ds = a.post("/api/datasets/upload", files={"file": ("s.csv", SAMPLE)})
+    assert ds.status_code == 201 and ds.json()["row_count"] == 180
+    assert any(x["metric"] == "cvr" for x in a.get(f"/api/anomalies?dataset_id={ds.json()['id']}").json()["anomalies"])
+    cid = imported(a).json()["campaign_id"]
+    r = a.post(f"/api/v2/campaigns/{cid}/rounds", json={}).json()["id"]
+    inc = a.post(f"/api/v2/rounds/{r}/analyze").json()["analysis"]["incidents"][0]
+    assert (inc["root_metric"], inc["segment"]["value"], inc["onset"]) == ("atc_rate", "mobile", "2026-09-29")       # the hidden problem of the sample
+    assert a.post(f"/api/v2/rounds/{r}/propose").json()["strategies"][0]["action_type"] == "landing_page_fix"
+    assert "My file" not in names(b) and all(d["id"] != ds.json()["id"] or d["name"] != "s" for d in b.get("/api/datasets").json())
+    a.post("/api/demo/reset")
+    assert "My file" not in names(a)
+
+
+@pytest.mark.parametrize("name,content,why", [
+    ("wide.csv", ",".join(f"c{i}" for i in range(150_000)).encode() + b"\n1" * 100_000, "columns"),
+    ("wide-row.csv", b"a,b\n" + b"," * 1_500_000, "header"),
+    ("quoted.csv", b'"' + b"a," * 900_000, ""),
+    ("keys.json", json.dumps([{f"k{i}": 1} for i in range(19_000)]).encode(), "columns"),
+    ("deep.json", b'{"a":' * 100_000 + b"1" + b"}" * 100_000, ""),
+    ("rows.csv", b"date,impressions,spend\n" + b"2026-01-01,1,1\n" * 20_001, "rows"),
+    ("book.xlsx", b"PK", "CSV"), ("years.csv", b"date,impressions,spend\n1990-01-01,1,1\n2026-01-01,1,1\n", "days"),
+    ("not-text.csv", bytes(range(256)) * 50, ""), ("empty.csv", b"", "empty")])
+def test_hostile_files_are_refused_quickly(demo, name, content, why):
+    c = visitor(demo)
+    t = time.monotonic()
+    tracemalloc.start()
+    r = imported(c, content, name)
+    peak = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    assert r.status_code == 422 and why in r.text, r.text[:200]
+    assert peak < 120e6 and time.monotonic() - t < 15
+
+
+def test_upload_limits(demo, monkeypatch):
+    c = visitor(demo)
+    big = c.post("/api/datasets/preview", files={"file": ("a.csv", b"x" * (2 * 1024 * 1024 + 70_000))})
+    assert big.status_code == 413 and "2 MB" in big.text
+    many = "date,campaign_id,impressions,clicks,spend,conversions\n" + "\n".join(f"2026-01-01,C{i},9,1,1,0" for i in range(51))
+    assert "campaigns" in c.post("/api/datasets/upload", files={"file": ("m.csv", many.encode())}).text
+    st = c.get("/api/demo/status").json()["upload"]
+    assert st == {"max_mb": 2, "max_rows": 20000, "excel": False}
+    monkeypatch.setattr(pd, "MAX_UPLOADS_PER_HOUR", 1)
+    assert c.post("/api/datasets/preview", files={"file": ("s.csv", SAMPLE)}).status_code == 429
+
+
+def test_uploaded_names_are_not_html(demo):
+    c = visitor(demo)
+    evil = SAMPLE.replace(b"Synthetic sample - Garden Tools", b"<img src=x onerror=alert(1)>")
+    ds = c.post("/api/datasets/upload", files={"file": ("e.csv", evil)}).json()
+    rep = c.post("/api/reports", json={"dataset_id": ds["id"], "client_name": "<script>x</script>", "campaign_ids": [], "start": "2026-09-20", "end": "2026-10-10", "tone": "executive"})
+    assert rep.status_code == 201, rep.text[:200]
+    page = c.get(f"/api/reports/{rep.json()['id']}/export?format=html").text
+    assert "<img src=x" not in page and "<script>" not in page and "&lt;img" in page
+
+
+def test_idle_files_go_even_without_visitors(demo):
+    c = visitor(demo)
+    imported(c)
+    box = demo.middleware_stack
+    while not isinstance(box, pd.SandboxMiddleware):
+        box = box.app
+    sb = box.sandboxes
+    assert list(sb.dir.glob("*.db"))
+    for b in sb.boxes.values():
+        b.used -= 99999
+    TestClient(demo).get("/api/health")
+    assert not list(sb.dir.glob("*"))
+
+
+def test_mapping_errors_reach_the_page(client):
+    r = imported(client, impressions="clicks")
+    assert r.status_code == 422 and "already mapped" in str(r.json()["detail"]["details"]["mapping_errors"])
 
 
 def test_limits_and_expiry(demo, monkeypatch):

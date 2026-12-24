@@ -9,7 +9,7 @@ import pandas as pd
 from pydantic import BaseModel
 
 from app.business.profiles import BusinessProfile
-from app.core.ingestion import IngestionError, _to_number, read_table
+from app.core.ingestion import MAX_COLS, IngestionError, _to_number, check_scope, check_size, read_table
 
 DIMENSIONS = ["ad_group", "device", "audience", "geo", "arm", "channel", "creative"]
 ALIASES: dict[str, list[str]] = {
@@ -57,7 +57,7 @@ def read_any(content: bytes, filename: str) -> pd.DataFrame:
         return read_table(content, filename)
     try:
         data = json.loads(content.decode("utf-8-sig"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as e:
+    except (UnicodeDecodeError, json.JSONDecodeError, RecursionError) as e:
         raise IngestionError(f"Could not parse the JSON file: {e}") from e
     return frame_from_records(data)
 
@@ -68,9 +68,22 @@ def frame_from_records(data: Any) -> pd.DataFrame:
         data = next((data[k] for k in ("data", "rows", "results") if isinstance(data.get(k), list)), None)
     if not isinstance(data, list) or not data or not all(isinstance(r, dict) for r in data):
         raise IngestionError("Expected a non-empty list of records.")
-    if len(data) > 100_000:
-        raise IngestionError("More than 100,000 rows.")
-    return pd.json_normalize(data).astype(object)
+    # Count before building the table: rows that each bring new keys would make it rows x rows large.
+    keys: set[str] = set()
+
+    def walk(row: dict[str, Any], prefix: str = "", depth: int = 0) -> None:
+        for k, v in row.items():
+            if isinstance(v, dict) and depth < 5:
+                walk(v, f"{prefix}{k}.", depth + 1)
+            else:
+                keys.add(f"{prefix}{k}")
+
+    for r in data:
+        walk(r)
+        if len(keys) > MAX_COLS:
+            break
+    check_size(len(data), len(keys))
+    return pd.json_normalize(data, max_level=5).astype(object)
 
 
 def targets(profile: BusinessProfile) -> list[str]:
@@ -165,6 +178,7 @@ def apply(raw: pd.DataFrame, mapping: dict[str, str | None], profile: BusinessPr
             note(f"outlier_{f}", (out[f] > q3 + 10 * max(q3 - q1, 1e-9)).fillna(False), f"Extreme {f} value (more than 10 IQR above the third quartile)", False)
     if out.empty:
         raise IngestionError("No valid rows remain after validation.", {"issues": issues})
+    check_scope(out["date"])
     if meta.fx_rate_to_profile:
         for f in ("spend", "revenue"):
             if f in out.columns:

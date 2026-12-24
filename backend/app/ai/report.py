@@ -15,6 +15,8 @@ non-final report carry a DRAFT watermark.
 """
 from __future__ import annotations
 
+import html
+
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
@@ -450,9 +452,10 @@ blockquote{margin:12px 0;padding:8px 12px;background:#fffbeb;border:1px solid #f
 
 
 def to_html(db: Session, report: Report) -> str:
-    body = md.markdown(to_markdown(db, report), extensions=["tables", "sane_lists"])
+    # names come from uploaded files: show them as text, never as HTML
+    body = md.markdown(html.escape(to_markdown(db, report), quote=False).replace("&gt; ", "> "), extensions=["tables", "sane_lists"])
     wm = '<div class="watermark">DRAFT</div>' if report.status != "final" else ""
-    return (f"<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>{report.title}</title><style>{_CSS}</style></head>"
+    return (f"<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>{html.escape(report.title)}</title><style>{_CSS}</style></head>"
             f"<body>{wm}<p class=\"noprint\" style=\"color:#64748b;font-size:12px\">Use your browser's Print → Save as PDF to create a PDF.</p>{body}</body></html>")
 
 

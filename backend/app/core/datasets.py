@@ -7,7 +7,7 @@ from sqlalchemy import insert, select
 from sqlalchemy.orm import Session
 
 from app.core import demo_data
-from app.core.ingestion import IngestResult, ingest
+from app.core.ingestion import IngestResult, check_scope, ingest
 from app.db.models import AdRecord, Dataset
 
 DEMO_NAME = "Synthetic Demo Dataset (fictional brands)"
@@ -20,6 +20,8 @@ def _none_if_nan(v):
 def save_dataset(db: Session, result: IngestResult, *, name: str, source_type: str,
                  is_synthetic: bool, file_name: str | None) -> Dataset:
     df = result.frame
+    if source_type == "upload":
+        check_scope(df["date"], df["campaign_id"].nunique())
     ds = Dataset(
         name=name, source_type=source_type, is_synthetic=is_synthetic, file_name=file_name,
         row_count=len(df), date_min=min(df["date"]), date_max=max(df["date"]),
